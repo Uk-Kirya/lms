@@ -17,8 +17,7 @@ services:
     image: nginx:alpine
     container_name: lms_nginx
     ports:
-      - "80:80"
-      - "443:443"
+      - "127.0.0.1:8080:80"
     volumes:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./app/static:/app/app/static:ro
