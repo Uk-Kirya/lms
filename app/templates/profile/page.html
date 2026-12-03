@@ -1,0 +1,108 @@
+{% extends 'profile/includes/base.html' %}
+
+{% block title %}
+    {{ page.title }}
+{% endblock %}
+
+{% block content %}
+    <main>
+
+        <div class="container inner__header">
+            <div class="row">
+                <div class="col">
+                    <div>
+                        <ul>
+                            <li><a href="{{ url_for('get_profile') }}">Главная</a></li>
+                            <li>»</li>
+                            <li>{{ page.title }}</li>
+                        </ul>
+                        <h1>{{ page.title }}</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                <div class="col">
+
+                    <div class="page__content">
+
+                        {% if page.text %}
+                            {{ page.text | safe }}
+                        {% else %}
+                            {% if page.type != 'help' %}
+                                <div class="empty__block">
+                                    <picture>
+                                        <img src="{{ url_for('static', path='img/empty.png') }}" alt="">
+                                    </picture>
+                                    <p>Данный раздел находится в наполнении ...</p>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+
+                        {% if page.type == 'help' %}
+                            {% if questions %}
+                                <div class="questions__container">
+                                    {% for question in questions %}
+                                        <div>
+                                            <button class="collapsed" data-bs-toggle="collapse" data-bs-target="#q_{{ question.id }}">
+                                                {{ question.title }}
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
+                                                    <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
+                                                </svg>
+                                            </button>
+                                            <div id="q_{{ question.id }}" class="collapse">
+                                                <div>
+                                                    {{ question.text | safe }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endif %}
+
+                        {% if page.slug == 'udalenie-akkaunta' %}
+                            <div class="mt-5 delete__account">
+
+                                <picture>
+                                    <img src="{{ url_for('static', path='img/delete_account.png') }}" alt="" width="300">
+                                </picture>
+
+                                <button class="button__red__fill" type="submit" data-bs-target="#deleteModal" data-bs-toggle="modal">
+                                    Удалить аккаунт
+                                </button>
+
+                                <div class="modal fade" id="deleteModal">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h3>Удаление аккаунта</h3>
+                                                <picture data-bs-dismiss="modal">
+                                                    <img src="{{ url_for('static', path='img/close.svg') }}" alt="">
+                                                </picture>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Вы уверены, что хотите удалить свой аккаунт?</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button class="button__red__stroke" data-bs-dismiss="modal">Закрыть</button>
+                                                <form action="{{ url_for('delete_account') }}" method="post">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                    <button type="submit" class="button__red__fill">Удалить аккаунт</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}

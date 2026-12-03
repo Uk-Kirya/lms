@@ -1,0 +1,1760 @@
+/*
+////////////////////////////
+————————————————————————————
+Подключение шрифтов в проект
+————————————————————————————
+////////////////////////////
+*/
+
+@font-face {
+    font-family: 'Regular';
+    src: url('../../fonts/Regular.eot');
+    src: url('../../fonts/Regular.eot') format('embedded-opentype'),
+         url('../../fonts/Regular.woff2') format('woff2'),
+         url('../../fonts/Regular.woff') format('woff'),
+         url('../../fonts/Regular.ttf') format('truetype'),
+         url('../../fonts/Regular.svg#Regular') format('svg');
+}
+
+@font-face {
+    font-family: 'Medium-Font';
+    src: url('../../fonts/Medium.eot');
+    src: url('../../fonts/Medium.eot') format('embedded-opentype'),
+         url('../../fonts/Medium.woff2') format('woff2'),
+         url('../../fonts/Medium.woff') format('woff'),
+         url('../../fonts/Medium.ttf') format('truetype'),
+         url('../../fonts/Medium.svg#Medium') format('svg');
+}
+
+@font-face {
+    font-family: 'Bold';
+    src: url('../../fonts/Bold.eot');
+    src: url('../../fonts/Bold.eot') format('embedded-opentype'),
+         url('../../fonts/Bold.woff2') format('woff2'),
+         url('../../fonts/Bold.woff') format('woff'),
+         url('../../fonts/Bold.ttf') format('truetype'),
+         url('../../fonts/Bold.svg#Bold') format('svg');
+}
+
+
+/*
+/////////////////////
+—————————————————————
+Базовые стили проекта
+—————————————————————
+/////////////////////
+*/
+
+body {
+    font-family: 'Regular', sans-serif !important;
+    background-color: var(--body__bg) !important;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+select,
+button,
+a,
+input,
+textarea,
+img {
+    outline: none !important;
+    box-shadow: none !important;
+    text-decoration: none !important;
+    transition: .3s all !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong {
+    font-family: 'Bold', sans-serif !important;
+}
+
+img {
+    max-width: 100% !important;
+    border: 0 !important;
+}
+
+:root {
+    --body__bg: #111111;
+    --header__bg: #151515;
+    --black: #191919;
+    --footer__bg: #000000;
+    --policy__alert__bg: #22222250;
+    --text__color: #e1e1e1;
+    --border__color: #222222;
+    --primary: #069D7C;
+    --primary__dark: #0D7E65;
+    --red: #DF1125;
+    --red__dark: #7F1822;
+    --green: #008001;
+    --green__dark: #086809;
+    --white: #ffffff;
+    --gray__1: #999999;
+}
+
+a {
+    color: var(--white) !important;
+}
+
+a:hover {
+    color: var(--primary) !important;
+}
+
+button > picture {
+    flex-shrink: 0 !important;
+}
+
+.button__fill {
+    display: flex;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: .5rem;
+    padding: 1rem;
+    border-radius: 1.5rem;
+    font-size: 1rem;
+    background-color: var(--primary);
+    color: var(--white) !important;
+    border: 1px solid transparent;
+    margin: .5rem 0 0 0;
+}
+
+.button__fill:hover {
+    background-color: var(--primary__dark);
+    color: #fff !important;
+}
+
+.button__stroke {
+    display: flex;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: .5rem;
+    padding: 1rem;
+    border-radius: 1.5rem;
+    font-size: 1rem;
+    background-color: transparent;
+    color: var(--primary) !important;
+    border: 1px solid var(--primary__dark);
+    margin: .5rem 0 0 0;
+}
+
+.button__stroke:hover {
+    border-color: var(--primary);
+}
+
+.button__red__fill {
+    display: flex;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: .5rem;
+    padding: 1rem;
+    border-radius: 1.5rem;
+    font-size: 1rem;
+    background-color: var(--red);
+    color: var(--white);
+    border: 1px solid transparent;
+    margin: .5rem 0 0 0;
+}
+
+.button__red__fill:hover {
+    background-color: var(--red__dark);
+}
+
+.button__red__stroke {
+    display: flex;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: .5rem;
+    padding: 1rem;
+    border-radius: 1.5rem;
+    font-size: 1rem;
+    background-color: transparent;
+    color: var(--red) !important;
+    border: 1px solid var(--red__dark);
+    margin: .5rem 0 0 0;
+}
+
+.button__red__stroke:hover {
+    border-color: var(--red);
+    color: var(--red) !important;
+}
+
+
+/*
+/////////////////////////////////////////////////////////
+—————————————————————————————————————————————————————————
+Стили уведомления о cookies и политики конфиденциальности
+—————————————————————————————————————————————————————————
+/////////////////////////////////////////////////////////
+*/
+
+#policyAlert {
+    position: fixed;
+    z-index: 99;
+    bottom: 1rem;
+    background-color: var(--policy__alert__bg);
+    backdrop-filter: blur(2rem);
+    -webkit-backdrop-filter: blur(2rem);
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    max-width: 768px;
+    width: calc(100% - 2rem);
+    padding: 1rem;
+    border-radius: 1.5rem;
+    color: var(--text__color);
+    font-size: .8rem;
+    border: 1px solid var(--border__color);
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+#policyAlert a {
+    text-decoration: underline !important;
+}
+
+
+/*
+////////////////////////////////////////////////////////////////
+————————————————————————————————————————————————————————————————
+Стили страницы авторизации / регистрации / восстановления пароля
+————————————————————————————————————————————————————————————————
+////////////////////////////////////////////////////////////////
+*/
+
+.auth__page {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth__page .container {
+    position: absolute;
+}
+
+.auth__page .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    justify-content: center;
+}
+
+.form__block {
+    background-color: rgba(0,0,0,.2);
+    backdrop-filter: blur(1rem);
+    width: calc(100% - 1rem);
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: .5rem;
+    text-align: center;
+    border-radius: 1.7rem;
+    border: 1px solid var(--border__color);
+}
+
+.form__block h1 {
+    font-size: 2rem;
+    margin: .75rem 0 0 0;
+    color: var(--white);
+}
+
+.form__block form {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+
+.form__block input,
+.fields__profile__edit select,
+.fields__profile__edit input {
+    background-color: transparent !important;
+    padding: 1.3rem;
+    border-color: var(--border__color);
+    color: var(--white) !important;
+    border-radius: 1.5rem;
+    width: 100%;
+}
+
+.fields__profile__edit select {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    background: url(../../img/arrow_down.svg) center right 1rem no-repeat transparent !important;
+}
+
+.fields__profile__edit select:hover {
+    border-color: #333;
+}
+
+.form__block input::placeholder,
+.fields__profile__edit input::placeholder,
+.fields__profile__edit select::placeholder {
+    color: var(--gray__1);
+}
+
+.form__block input:focus,
+.fields__profile__edit input:focus,
+.fields__profile__edit select:focus {
+    border-color: var(--white);
+}
+
+.auth__page .col ul {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    gap: 3rem;
+    font-size: 1rem;
+}
+
+
+/*
+////////////////////////////////////////////////////////////////////
+————————————————————————————————————————————————————————————————————
+Стили Flash-уведомлений по всему сайту (профиль, авторизация и т.д.)
+————————————————————————————————————————————————————————————————————
+////////////////////////////////////////////////////////////////////
+*/
+
+.flash__alert {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 99;
+    transition: .3s all;
+    padding: 1rem 2.5rem 1rem 1.5rem;
+    border-radius: 1.5rem .25rem 1.5rem 1.5rem;
+    color: var(--white);
+    max-width: calc(100% - 2rem);
+    font-size: 1rem;
+}
+
+.flash__alert svg {
+    position: absolute;
+    top: .25rem;
+    right: .25rem;
+    cursor: pointer;
+    transition: .3s all;
+}
+
+.flash__alert svg:hover {
+    transform: scale(1.1);
+}
+
+.flash__alert ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.flash__warning {
+    background-color: var(--red);
+    border: 1px solid var(--red__dark);
+}
+
+.flash__success {
+    background-color: var(--green);
+    border: 1px solid var(--green__dark);
+}
+
+
+/*
+///////////
+———————————
+Шапка сайта
+———————————
+///////////
+*/
+
+.profile__header .col > div {
+    background-color: var(--header__bg);
+    border-radius: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    margin-top: 1rem;
+    border: 1px solid var(--border__color);
+}
+
+.profile__header .col > div > div {
+    display: flex;
+    align-items: center;
+}
+
+.user__photo picture {
+    width: 3.5rem;
+    height: 3.5rem;
+    display: block;
+    border-radius: 1.2rem;
+    overflow: hidden;
+}
+
+.user__photo picture img {
+    object-fit: cover !important;
+    width: 100% !important;
+    height: 100% !important;
+    transition: .3s all;
+}
+
+.user__photo picture:hover img {
+    transform: scale(1.1);
+}
+
+.logo__status {
+    gap: 2rem;
+}
+
+.logo__status button {
+    margin: 0;
+    font-size: .75rem !important;
+}
+
+.logo__status a > div {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.logotype__header img {
+    max-width: 128px !important;
+}
+
+.name__platform {
+    color: var(--white);
+    margin: 0;
+    transition: .3s all;
+}
+
+.name__platform:hover {
+    color: var(--primary);
+}
+
+.notifications {
+    position: relative;
+    width: 3.5rem;
+    height: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--black);
+    border-radius: 1.2rem;
+    margin-right: 1rem;
+}
+
+.notifications span {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 100%;
+    background-color: var(--red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .7rem;
+    color: var(--white);
+    position: absolute;
+    top: -.5rem;
+    right: -.5rem;
+}
+
+.notifications:hover {
+    background-color: var(--border__color);
+}
+
+
+/*
+////////////
+————————————
+Подвал сайта
+————————————
+////////////
+*/
+
+footer .col > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: .9rem;
+    color: #777;
+    padding: 2rem;
+    background-color: var(--footer__bg);
+    margin: 2rem 0 1rem 0;
+    border-radius: 1.5rem;
+}
+
+footer .col > div p {
+    margin: 0;
+}
+
+footer .col > div ul {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    gap: 3rem;
+}
+
+footer .active a {
+    color: var(--primary) !important;
+}
+
+
+/*
+/////////////////////////
+—————————————————————————
+Стартовый блок на главной
+—————————————————————————
+/////////////////////////
+*/
+
+.hello__block {
+    margin-top: 2rem;
+}
+
+.hello__block .col > div {
+    padding: 3rem;
+    background: url(../../img/hello__bg.png) center right no-repeat var(--header__bg);
+    border-radius: 2rem;
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: start;
+    border: 1px solid var(--black);
+}
+
+.hello__block .col > div > div {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.hello__block h1 {
+    font-size: 2rem;
+}
+
+
+/*
+//////////////////////////////////////////////////
+——————————————————————————————————————————————————
+Внутренняя шапка сайта (Заголовок и хлебные крошки
+——————————————————————————————————————————————————
+//////////////////////////////////////////////////
+*/
+
+.inner__header .col > div {
+    padding: 2rem;
+    background-color: var(--header__bg);
+    border-radius: 2rem;
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 2rem;
+    align-items: start;
+    border: 1px solid var(--border__color);
+}
+
+.inner__header .col > div ul {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .25rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    font-size: .75rem;
+    color: var(--gray__1);
+}
+
+.inner__header h1 {
+    font-size: 1.7rem;
+    margin: 0;
+}
+
+
+/*
+/////////////////////////////
+—————————————————————————————
+Все остальные стили платформы
+—————————————————————————————
+/////////////////////////////
+*/
+
+.page__content {
+    padding: 1rem;
+    color: var(--white);
+    margin: 1rem 0;
+}
+
+.empty__block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 1rem;
+    margin-top: 3rem;
+    color: var(--white);
+}
+
+.empty__block img {
+    max-width: 240px !important;
+}
+
+.questions__container {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 1rem;
+    margin-top: 3rem;
+}
+
+.questions__container > div {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.questions__container > div > button {
+    width: 100%;
+    background-color: var(--primary);
+    border: 1px solid var(--primary__dark);
+    padding: 1rem;
+    border-radius: 1.2rem;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.questions__container > div > button > svg {
+    transition: .3s all;
+}
+
+.questions__container > div > button:not(.collapsed) > svg {
+    transform: rotate(180deg);
+}
+
+.questions__container > div > button:hover {
+    background-color: var(--primary__dark);
+}
+
+.questions__container > div > div > div {
+    padding: 1.5rem;
+    background-color: var(--black);
+    border-radius: 1.2rem;
+    font-size: .9rem;
+    color: var(--white);
+}
+
+.questions__container > div > div > div p:last-child {
+    margin-bottom: 0;
+}
+
+.delete__account {
+    background-color: var(--black);
+    padding: 2rem;
+    border-radius: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.delete__account button {
+    max-width: 400px;
+}
+
+.delete__account > picture {
+    flex-shrink: 0;
+}
+
+.delete__account .modal-content {
+    background-color: var(--black);
+    border-radius: 2rem;
+}
+
+.delete__account .modal-content h3 {
+    font-size: 1.4rem !important;
+    margin: 0;
+    color: var(--white);
+}
+
+.delete__account .modal-header {
+    border: 0;
+    padding: 2rem 2rem 0 2rem;
+    position: relative;
+}
+
+.delete__account .modal-header picture {
+    position: absolute;
+    right: 2rem;
+    top: 1.9rem;
+    cursor: pointer;
+    transition: .3s all;
+}
+
+.delete__account .modal-header picture:hover {
+    transform: scale(1.1);
+}
+
+.delete__account .modal-body {
+    border: 0;
+    padding: 1rem 2rem;
+}
+
+.delete__account .modal-body p {
+    margin: 0;
+    color: var(--gray__1);
+    font-size: .9rem;
+}
+
+.delete__account .modal-footer {
+    border-top: 1px solid var(--border__color);
+}
+
+.delete__account .modal-footer button {
+    width: auto;
+    margin: 0;
+}
+
+.read__all__button {
+    padding: 1.25rem 1rem 0 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: end;
+}
+
+.read__all__button button {
+    font-size: .8rem;
+    padding: .5rem 1rem;
+    border-radius: 1rem;
+    background-color: transparent;
+    color: var(--gray__1);
+    border: 1px solid var(--border__color);
+}
+
+.read__all__button button:hover {
+    color: var(--white);
+    border-color: var(--gray__1);
+}
+
+.notifications_list {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 1rem;
+    margin-top: .25rem;
+}
+
+.notifications_list > div {
+    width: 100%;
+    color: var(--gray__1) !important;
+    display: flex;
+    gap: 1rem;
+    flex-direction: column;
+    background: var(--body__bg);
+    padding: 1.5rem;
+    border-radius: 1.2rem;
+    border: 1px solid var(--border__color);
+    transition: .3s all;
+    position: relative;
+}
+
+.new__notification {
+    border-color: var(--primary__dark) !important;
+}
+
+.notifications_list > div:hover {
+    background-color: var(--header__bg) !important;
+}
+
+.notifications_list > div > div:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: .75rem;
+}
+
+.notifications_list > div > div:first-child > div:first-child {
+    color: var(--white) !important;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    background-color: var(--black) !important;
+    padding: .5rem .75rem;
+    border-radius: .75rem;
+}
+
+.notifications_list p {
+    font-size: 1rem;
+    margin: 0;
+    color: var(--white);
+}
+
+.notifications_list > div > div:last-child {
+    display: flex;
+    align-items: start;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.notifications_list > div > div:last-child span {
+    width: .5rem;
+    height: .5rem;
+    background-color: var(--primary);
+    border-radius: .5rem;
+    position: absolute;
+    top: .75rem;
+    left: .75rem;
+}
+
+.notifications_list > div > div:last-child button {
+    font-size: .75rem;
+    padding: .5rem .75rem;
+    background-color: var(--primary);
+    color: var(--white);
+    border-radius: .9rem;
+    transition: .3s all;
+    border: 0;
+}
+
+.notifications_list > div > div:last-child button:hover {
+    background-color: var(--primary__dark);
+}
+
+.inner__content__block {
+    margin-top: 3rem;
+    color: var(--white);
+}
+
+.inner__content__block .ratio picture {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 5.5rem;
+    overflow: hidden;
+}
+
+.inner__content__block .ratio picture img {
+    object-fit: cover !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.profile__photo {
+    position: sticky;
+    top: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.profile__photo .ratio {
+    max-width: 250px !important;
+    margin: 0 auto;
+}
+
+.profile__photo input {
+    display: none;
+}
+
+.upload_photo_icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    background-color: var(--white);
+    border-radius: 100% !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: .3s all;
+    cursor: pointer;
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+.upload_photo_icon:hover {
+    background-color: var(--primary);
+}
+
+.upload_photo_icon svg path {
+    transition: .3s all;
+}
+
+.upload_photo_icon:hover svg path {
+    stroke: var(--white);
+}
+
+.delete_button {
+    position: absolute;
+    top: 3rem;
+    right: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 100% !important;
+    border: 0;
+    background-color: var(--white) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.delete_button:hover {
+    background-color: var(--primary__dark) !important;
+}
+
+.delete_button svg path {
+    transition: .3s all;
+}
+
+.delete_button:hover svg path {
+    stroke: var(--white);
+}
+
+.photo__size__text {
+    font-size: .75rem;
+    color: var(--gray__1);
+    padding: .5rem 1rem;
+    margin: 0;
+    background-color: var(--header__bg);
+    border: 1px solid var(--border__color);
+    border-radius: .9rem;
+    display: inline-block;
+}
+
+.uploadImageValidationError {
+    margin: .5rem 0 1rem 0;
+    color: var(--red);
+    font-size: .75rem;
+    text-align: center;
+}
+
+.fields__profile__edit {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.fields__profile__edit > div,
+.fields__profile__edit > div > div {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    align-items: start;
+}
+
+.fields__profile__edit label {
+    font-size: .9rem;
+    padding: 0 1rem;
+    color: var(--gray__1);
+}
+
+.password__fields__edit {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 1.5rem !important;
+    padding: 1rem;
+    background-color: var(--header__bg);
+    border-radius: 1.5rem;
+}
+
+.password__fields__edit > div {
+    width: 100%;
+    align-items: start;
+}
+
+.fields__profile__edit p {
+    font-size: .75rem;
+    color: var(--gray__1);
+    margin: 0 1rem 1rem 1rem;
+}
+
+.category__card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.category__card i {
+    font-style: normal;
+    font-size: .75rem;
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    z-index: 9;
+    padding: .4rem .5rem .3rem .5rem;
+    background-color: rgba(0, 0, 0, .2);
+    backdrop-filter: blur(1rem);
+    -webkit-backdrop-filter: blur(1rem);
+    border-radius: 1rem;
+    line-height: 100%;
+    color: var(--white);
+}
+
+.category__card picture {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 2rem;
+    overflow: hidden;
+}
+
+.category__card picture img {
+    object-fit: cover !important;
+    width: 100% !important;
+    height: 100% !important;
+    transition: .3s all;
+}
+
+.category__card picture img:hover {
+    transform: scale(1.1);
+}
+
+.category__card__text {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: .5rem;
+    padding: 1rem;
+}
+
+.category__card__text h5 {
+    color: var(--white);
+}
+
+.category__card__text h2 {
+    font-size: 1.7rem;
+    margin: 0;
+}
+
+.category__card__text p {
+    font-size: 1rem;
+    color: var(--gray__1);
+    margin: 0;
+}
+
+.category__detail__block {
+    margin-top: 2rem;
+}
+
+.category__description > div {
+    position: sticky;
+    top: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+}
+
+.category__description .ratio {
+    overflow: hidden;
+}
+
+.category__description .ratio picture {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.category__description .ratio picture img {
+    object-fit: cover !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 2rem;
+}
+
+.category__description h1 {
+    font-size: 1.5rem;
+    color: var(--white);
+    margin: 1rem 0 0 0;
+}
+
+.category__description p {
+    font-size: .9rem;
+    color: var(--gray__1);
+    margin: .5rem 0 0 0;
+}
+
+.back__link {
+    font-size: .9rem;
+    display: inline-flex;
+    justify-content: start;
+    align-items: center;
+    gap: 1rem;
+    color: var(--gray__1);
+    margin-bottom: 1rem;
+}
+
+.back__link:hover {
+    color: var(--white);
+}
+
+.back__link picture {
+    flex-shrink: 0;
+    width: 3.5rem;
+    height: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(25, 25, 25);
+    border-radius: 1.2rem;
+    transition: .3s all;
+}
+
+.back__link:hover picture {
+    background-color: var(--black);
+}
+
+.text__block p {
+    color: var(--gray__1);
+}
+
+.video__inner__block {
+    color: var(--white);
+}
+
+.video__inner__block h1 {
+    font-size: 2rem !important;
+}
+
+.video__cover__inner picture {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.video__cover__inner picture img {
+    object-fit: cover !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 1.5rem;
+}
+
+.video__inner__block .video__preview {
+    border-radius: 1.5rem !important;
+    overflow: hidden;
+    box-shadow: 0 15px 60px #069D7C30;
+}
+
+.video__text {
+    padding: 2rem;
+    background-color: var(--header__bg);
+    border-radius: 1.5rem;
+    margin-top: 1.5rem;
+    border: 1px solid var(--black);
+}
+
+.video__text p {
+    font-size: .9rem;
+}
+
+.video__text p:last-child {
+    margin-bottom: 0;
+}
+
+.chat__block {
+    position: sticky;
+    top: 1.5rem;
+}
+
+.chat__block > div:first-child {
+    background-color: var(--header__bg);
+    padding: 2rem;
+    height: 50vh;
+    border-radius: 1.5rem;
+    border: 1px solid var(--black);
+    position: relative;
+}
+
+.chat__block h6 {
+    color: var(--white);
+}
+
+.chat__block__text {
+    color: var(--gray__1);
+    font-size: .75rem;
+    text-align: center;
+    margin: 1rem;
+}
+
+.no__chat__block {
+    height: calc(100% - 2rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 2rem;
+    color: var(--white);
+    font-size: .9rem;
+}
+
+.no__chat__block strong {
+    color: var(--primary);
+}
+
+.no__chat__block a {
+    display: inline-flex;
+    justify-content: center;
+    padding: 1rem;
+    align-items: center;
+    gap: .75rem;
+    border-radius: 1.5rem;
+    color: var(--primary);
+    border: 1px solid var(--primary__dark);
+    font-size: 1rem;
+}
+
+.no__chat__block a:hover {
+    border-color: var(--primary);
+}
+
+.video__file {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    background-color: var(--header__bg);
+    border-radius: 1.5rem;
+    gap: 1rem;
+    width: 100%;
+    margin-top: 1.5rem;
+    border: 1px solid var(--black);
+}
+
+.video__file span {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 1rem;
+    font-size: .7rem;
+    background-color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.video__file p {
+    line-height: 130%;
+}
+
+.video__file i {
+    font-size: .75rem;
+    font-style: normal;
+    color: var(--gray__1);
+}
+
+.video__file a {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 1rem;
+    background-color: var(--black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0;
+    color: var(--white);
+}
+
+.video__file a:hover {
+    background-color: var(--header__bg);
+}
+
+.messages__block {
+    height: 100%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: .5rem;
+    position: relative;
+    scrollbar-width: none; /* Для Firefox */
+    -ms-overflow-style: none; /* Для IE и Edge */
+}
+
+/* Для Chrome, Safari, Opera */
+.messages__block::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    background: transparent;
+}
+
+.chat__block > div:first-child::before {
+    content: '';
+    width: 100%;
+    height: 2rem;
+    background: linear-gradient(to bottom, #151515, #15151500);
+    position: absolute;
+    left: 0;
+    top: 3.7rem;
+    z-index: 9;
+}
+
+.chat__block > div:first-child::after {
+    content: '';
+    width: 100%;
+    height: 1.9rem;
+    background: linear-gradient(to top, #151515, #15151500);
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    border-radius: 0 0 2rem 2rem;
+    z-index: 9;
+}
+
+.message__block {
+    padding: 1rem;
+    width: calc(100% - 1.5rem);
+    background-color: var(--header__bg);
+    display: flex;
+    align-items: start;
+    flex-direction: column;
+    gap: .5rem;
+    font-size: .7rem;
+    color: var(--gray__1);
+}
+
+.your__message {
+    border-radius: 1.2rem 1.2rem .3rem 1.2rem;
+    background-color: var(--primary);
+    border: 1px solid var(--primary__dark);
+    margin-left: 1.5rem;
+}
+
+.curator__message {
+    border-radius: 1.2rem 1.2rem 1.2rem .3rem;
+    background-color: var(--black);
+    border: 1px solid var(--border__color);
+}
+
+.message__block p {
+    font-size: .8rem;
+    color: var(--white);
+    margin: 0 0 .375rem 0;
+}
+
+.message__block a {
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    border-radius: 1rem;
+    border: 1px solid var(--border__color);
+    padding: .5rem 1rem;
+}
+
+.message__block a:hover {
+    border-color: var(--white);
+}
+
+.message__block:first-child {
+    margin-top: 2rem;
+}
+
+.message__block:last-child {
+    margin-bottom: 1.5rem;
+}
+
+.chat__message {
+    margin-top: 1rem;
+}
+
+.chat__message textarea {
+    width: 100%;
+    background-color: var(--black);
+    padding: 1rem;
+    border-radius: 1rem;
+    font-size: .9rem;
+    color: var(--white);
+    -webkit-appearance: none;
+    border: 1px solid var(--border__color);
+    transition: .3s all;
+}
+
+.chat__message textarea.is-invalid {
+    border-color: var(--red) !important;
+}
+
+.chat__message textarea:focus {
+    border-color: var(--black);
+}
+
+.chat__message label input {
+    display: none;
+}
+
+.chat__message label picture {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 1rem;
+    background-color: var(--header__bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.chat__message label picture:hover {
+    background-color: var(--black);
+}
+
+.chat__message div {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.chat__message div button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: .7rem;
+    border-radius: .75rem;
+    border: 0;
+    background-color: var(--primary);
+    color: var(--white);
+    font-size: 1rem;
+}
+
+.chat__message div button:hover {
+    background-color: var(--primary__dark);
+}
+
+.chat__message p {
+    font-size: .75rem;
+    margin: .5rem 0 .75rem 0;
+    color: var(--gray__1);
+}
+
+.chat__message p span {
+    color: var(--white);
+}
+
+.chat__message p.danger {
+    color: var(--red);
+}
+
+#remove-file {
+    display: flex;
+    margin: .5rem 0 0 0;
+    font-size: .7rem;
+    border: 1px solid var(--red__dark);
+    color: var(--red);
+    background-color: transparent;
+    padding: .3rem .5rem;
+    border-radius: .75rem;
+}
+
+#remove-file:hover {
+    border-color: var(--red);
+}
+
+.chat__message .disabled {
+    opacity: .5;
+    cursor: default !important;
+}
+
+.chat__message .disabled:hover {
+    background-color: var(--primary);
+}
+
+.notifications_to_email {
+    display: flex;
+    flex-direction: row !important;
+    align-items: center !important;
+    padding: 1.5rem;
+}
+
+.notifications_to_email > div {
+    font-size: .75rem;
+}
+
+#notifications_to_email {
+    display: none;
+}
+
+.notifications_to_email label {
+    width: 2.5rem;
+    height: 1.5rem;
+    background-color: #222;
+    border-radius: 5rem;
+    position: relative;
+    cursor: pointer;
+    transition: .3s all;
+}
+
+#notifications_to_email:checked ~ label {
+    background-color: #17443A;
+}
+
+#notifications_to_email ~ label::after {
+    content: '';
+    position: absolute;
+    left: .125rem;
+    top: .125rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 100%;
+    background-color: #454545;
+    transition: .3s all;
+}
+
+#notifications_to_email:checked ~ label::after {
+    left: 1rem;
+    background-color: var(--primary);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm12 8v10H5V10h14z"/></svg>') no-repeat center;
+    background-size: contain;
+    cursor: pointer;
+}
+
+@media (min-width: 1440px) {
+
+    .container,
+    .container-lg,
+    .container-md,
+    .container-sm,
+    .container-xl,
+    .container-xxl {
+        max-width: 1300px;
+    }
+}
+
+@media (max-width: 1400px) {}
+
+@media (max-width: 1200px) {
+    /*
+    /////////////////////////
+    —————————————————————————
+    Стартовый блок на главной
+    —————————————————————————
+    /////////////////////////
+    */
+
+    .hello__block .col > div {
+        background: url(../../img/hello__bg.png) bottom right no-repeat var(--header__bg) !important;
+        background-size: 160px !important;
+    }
+}
+
+@media (max-width: 992px) {
+    /*
+    ///////////
+    ———————————
+    Шапка сайта
+    ———————————
+    ///////////
+    */
+
+    .logo__status > div {
+        display: none;
+    }
+
+
+    /*
+    ////////////
+    ————————————
+    Подвал сайта
+    ————————————
+    ////////////
+    */
+
+    footer .col > div {
+        flex-direction: column-reverse;
+        gap: 2rem;
+    }
+
+    footer .col > div ul {
+        flex-direction: column;
+        gap: .75rem;
+    }
+
+}
+
+@media (max-width: 768px) {}
+
+@media (max-width: 576px) {
+    /*
+    ///////////
+    ———————————
+    Шапка сайта
+    ———————————
+    ///////////
+    */
+
+    .profile__header .col > div {
+        margin-top: .75rem;
+        padding-right: 1rem;
+    }
+
+
+    /*
+    ////////////
+    ————————————
+    Подвал сайта
+    ————————————
+    ////////////
+    */
+
+    footer .col > div {
+        margin-bottom: .75rem;
+    }
+
+
+    /*
+    /////////////////////////
+    —————————————————————————
+    Стартовый блок на главной
+    —————————————————————————
+    /////////////////////////
+    */
+
+    .hello__block {
+        margin-top: 1rem;
+    }
+
+    .hello__block .col > div {
+        padding: 1.5rem;
+        background-position: 0 -30rem;
+    }
+
+    .hello__block h1 {
+        font-size: 1.3rem;
+        line-height: 150%;
+    }
+
+
+    /*
+    //////////////////////////////////////////////////
+    ——————————————————————————————————————————————————
+    Внутренняя шапка сайта (Заголовок и хлебные крошки
+    ——————————————————————————————————————————————————
+    //////////////////////////////////////////////////
+    */
+
+    .inner__header .col > div {
+        padding: 1.5rem;
+        gap: .75rem;
+    }
+
+    .inner__header .col > div ul {
+        font-size: 10px;
+    }
+
+    .inner__header .col > div {
+        margin-top: 1rem;
+    }
+
+    .inner__header .col > div h1 {
+        font-size: 1.3rem;
+    }
+
+
+    /*
+    /////////////////////////////
+    —————————————————————————————
+    Все остальные стили платформы
+    —————————————————————————————
+    /////////////////////////////
+    */
+
+    .page__content {
+        padding: 1rem 0;
+    }
+
+    .questions__container > div > button {
+        font-size: 1rem;
+    }
+
+    .questions__container > div > div > div {
+        font-size: .75rem;
+    }
+
+    .read__all__button {
+        width: 100% !important;
+    }
+
+    .read__all__button button {
+        width: 100%;
+    }
+
+    .notifications_list > div > div:first-child {
+        flex-direction: column;
+        align-items: start;
+        gap: .75rem;
+    }
+
+    .card {
+        height: 100% !important;
+    }
+
+    .card-title {
+        font-size: .9rem;
+        margin: 0 0 1rem 0 !important;
+    }
+
+    .card-text {
+        display: none;
+    }
+
+    .card-body {
+        padding: .75rem !important;
+        justify-content: space-between !important;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .card-body a {
+        font-size: .75rem;
+    }
+
+    .category__card__text h2 {
+        font-size: 1.3rem;
+    }
+
+    .video__file {
+        flex-wrap: wrap;
+    }
+
+    .video__file a {
+        width: 100%;
+        gap: .75rem;
+        font-size: .75rem;
+    }
+}

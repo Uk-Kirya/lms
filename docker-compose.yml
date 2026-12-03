@@ -1,0 +1,80 @@
+services:
+  postgres:
+    image: postgres:14
+    container_name: lms_postgres
+    env_file:
+      - .env
+    volumes:
+      - ./pg_data:/var/lib/postgresql/data
+    restart: always
+
+  redis:
+    image: redis:7
+    container_name: lms_redis
+    restart: always
+
+  nginx:
+    image: nginx:alpine
+    container_name: lms_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./app/static:/app/app/static:ro
+      - ./uploads:/app/uploads:ro
+    depends_on:
+      - fastapi
+    networks:
+      default:
+        ipv4_address: 172.30.0.10
+    restart: always
+
+  fastapi:
+    build: .
+    container_name: lms_fastapi
+    volumes:
+      - .:/app
+      - ./storage:/app/storage
+    env_file:
+      - .env
+    depends_on:
+      - redis
+      - postgres
+    restart: always
+
+  celery:
+    build: .
+    container_name: lms_celery
+    command: uv run celery -A app.celery.config worker --loglevel=info --concurrency=4
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    restart: always
+
+  celery_beat:
+    build: .
+    container_name: lms_beat
+    command: uv run celery -A app.celery.config beat --loglevel=info
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    restart: always
+
+  flower:
+    build: .
+    container_name: lms_flower
+    command: uv run celery -A app.celery.config flower --port=5555
+    ports:
+      - "127.0.0.1:5555:5555"
+    depends_on:
+      - redis
+      - celery
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

@@ -1,0 +1,78 @@
+{% extends 'admin/includes/base.html' %}
+
+{% block title %}
+    Панель администратора
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-12 mb-4 mb-md-5 mt-3 text-center">
+                <h2>Добро пожаловать, {{ user.biography.name or user.email }}!</h2>
+            </div>
+            <div class="col-6 col-lg-4 mb-4">
+                <div class="card text-center">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                        <i class="bi bi-folder2-open"></i>
+                        <h5 class="card-title">Материалы</h5>
+                        <a href="{{ url_for('get_materials_page') }}" class="btn btn-primary">Перейти</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-4 mb-4">
+                <div class="card text-center">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                        <i class="bi bi-body-text"></i>
+                        <h5 class="card-title">Контент</h5>
+                        <a href="{{ url_for('content_page') }}" class="btn btn-primary">Перейти</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card text-center">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                        <i class="bi bi-sliders"></i>
+                        <h5 class="card-title">Общие настройки</h5>
+                        <a href="{{ url_for('get_options') }}" class="btn btn-primary">Перейти</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-4 mb-4">
+                <div class="card text-center h-100">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                        <i class="bi bi-people"></i>
+                        <h5 class="card-title">Студенты</h5>
+                        <a href="{{ url_for('get_students_list') }}" class="btn btn-primary">Все студенты</a>
+                    </div>
+                    <div class="card-footer text-muted">
+                        студентов <b>{{ students_count }}</b>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-4 mb-4">
+                <div class="card text-center h-100">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                        <i class="bi bi-chat-left-dots"></i>
+                        <h5 class="card-title">Сообщения</h5>
+                        <a href="{{ url_for('get_messages') }}" class="btn btn-primary">Все сообщения</a>
+                    </div>
+                    <div class="card-footer text-muted">
+                        сообщений <b>{{ messages_count }}</b>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card text-center h-100">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                        <i class="bi bi-cash-coin"></i>
+                        <h5 class="card-title">Платежи</h5>
+                        <a href="{{ url_for('get_payments') }}" class="btn btn-primary">Все платежи</a>
+                    </div>
+                    <div class="card-footer text-muted">
+                        платежей <b>{{ payments_count }}</b> {% if total_price  %}на сумму <b>{{ total_price | price__mask }} {{ currency }}</b>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

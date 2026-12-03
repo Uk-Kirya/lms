@@ -1,0 +1,321 @@
+{% extends 'admin/includes/base.html' %}
+
+{% block title %}
+    {{ video.title }} — Редактировать
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-12 mb-4 mb-md-5 mt-3">
+                <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='%236c757d'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_admin') }}">Главная</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_materials_page') }}">Материалы</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ video.title }}</li>
+                    </ol>
+                </nav>
+                <h1>{{ video.title }}</h1>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-8">
+                <form method="post" enctype="multipart/form-data" id="upload-form">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="video_id" value="{{ video.id }}">
+
+                    <div class="form-floating mb-3">
+                        <input type="text" name="title" class="form-control {{ form_data.get('errors', {}).get('title', {}).get('error', '') }}" id="title" placeholder="Заголовок" value="{{ video.title }}">
+                        <label for="title">Заголовок</label>
+                        <div class="text-danger small mt-1 ms-2">{{ form_data.get('errors', {}).get('title', {}).get('message', '') }}</div>
+                    </div>
+
+                    <div class="w-100 d-flex flex-column p-3 mb-3 text-bg-light rounded-2 border">
+                        <div class="row align-items-center uploadImageBlock">
+                            <div class="col-12 mb-2">
+                                <h6>Обложка видео</h6>
+                            </div>
+                            <div class="col-lg-5 mb-3 mb-lg-0">
+                                <div class="ratio ratio-16x9 w-100 edit__cover__image imagePreview">
+                                    <div>
+                                        {% if video.cover %}
+                                            <button type="button" onclick="deleteCoverVideo(this)" class="btn btn-danger">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        {% endif %}
+                                        <picture>
+                                            <img src="{% if video.cover %}{{ url_for('uploads', path=video.cover) }}{% else %}{{ url_for('static', path='img/auth__bg.png') }}{% endif %}" alt="" class="rounded-2 previewImg">
+                                        </picture>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-7">
+                                {% if video.cover %}
+                                    <p>Загрузить другую обложку</p>
+                                {% endif %}
+
+                                <input type="file" class="form-control w-100 mb-2 rounded-2 imageInput {{ form_data.get('errors', {}).get('cover', {}).get('error', '') }}" name="cover">
+                                <ul class="requirements_list">
+                                    <li>Вес файла не более 3МВ</li>
+                                    <li>Форматы: PNG / JPG / JPEG / WebP</li>
+                                </ul>
+                                <div class="text-danger small">
+                                    {{ form_data.get('errors', {}).get('cover', {}).get('message', '') }}
+                                </div>
+                                <div class="text-danger small mb-1 ms-2 uploadImageValidationError" id="deleteCoverErrorBlock"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if categories %}
+                        <div class="form-floating mb-3">
+                            <select class="form-select {{ form_data.get('errors', {}).get('category', {}).get('error', '') }}" name="category_id" id="categoriesSelect">
+                                <option value="" disabled selected>Выберите категорию</option>
+                                {% for category in categories %}
+                                    <option value="{{ category.id }}" {% if video.category.id == category.id %} selected {% endif %}>
+                                        {{ category.title }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <label for="categoriesSelect">Категория</label>
+                            <div class="text-danger small mt-1 ms-2">
+                                {{ form_data.get('errors', {}).get('category', {}).get('message', '') }}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="w-100 d-flex flex-column p-3 mb-3 text-bg-light rounded-2 border">
+                        <div class="row align-items-center">
+                            <div class="col-12 mb-2">
+                                <h6>Видео-файл</h6>
+                            </div>
+
+                            {% if video.video %}
+                                <div class="col-lg-5 mb-3 mb-lg-0">
+                                    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+                                    <script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
+
+                                    <div class="rounded-2 video__preview">
+                                        <button type="button" onclick="deleteVideo(this)" class="btn btn-danger">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                        <div class="ratio ratio-16x9">
+                                            <video id="player" playsinline controls>
+                                                <source src="{{ url_for('video_stream', video_id=video.id) }}" type="video/mp4" />
+                                            </video>
+                                        </div>
+                                    </div>
+
+                                    <script>
+                                        const player = new Plyr('#player', {
+                                            controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'fullscreen'],
+                                            settings: [],
+                                        });
+                                    </script>
+                                </div>
+                            {% endif %}
+
+                            <div class="{% if video.video %} col-lg-7 {% else %} col-12 {% endif %}">
+
+                                {% if video.video %}
+                                    <p>Загрузить другое видео</p>
+                                {% endif %}
+
+                                <input type="file" class="form-control w-100 rounded-2 {{ form_data.get('errors', {}).get('video', {}).get('error', '') }}" name="video" id="video_file">
+                                <ul class="requirements_list mt-2">
+                                    <li>Вес файла не более 1GB</li>
+                                    <li>Форматы: MP4 / MOV</li>
+                                </ul>
+                                <div class="text-danger small mt-2 mb-2" id="deleteVideoErrorBlock"></div>
+
+                                <script>
+                                    document.getElementById('video_file').addEventListener('change', function() {
+                                        const maxSize = 1024 * 1024 * 1024; // 1 GB
+                                        const file = this.files[0];
+                                        const errorBlock = document.getElementById('deleteVideoErrorBlock');
+
+                                        // Разрешенные расширения
+                                        const allowedExtensions = ['.mp4', '.mov'];
+
+                                        if (file) {
+                                            // Получаем расширение файла
+                                            const fileName = file.name;
+                                            const fileExtension = fileName.substring(fileName.lastIndexOf('.')).toLowerCase();
+
+                                            // Проверка расширения
+                                            if (!allowedExtensions.includes(fileExtension)) {
+                                                errorBlock.textContent = `Неподдерживаемый формат! Разрешены только: ${allowedExtensions.join(', ')}`;
+                                                this.value = ''; // очищаем поле
+                                                return;
+                                            }
+
+                                            // Проверка размера
+                                            if (file.size > maxSize) {
+                                                errorBlock.textContent = `Файл слишком большой! Максимум 1GB`;
+                                                this.value = ''; // очищаем поле
+                                            } else {
+                                                errorBlock.textContent = ''; // все ок
+                                            }
+                                        } else {
+                                            errorBlock.textContent = ''; // файл не выбран
+                                        }
+                                    });
+                                </script>
+
+                                <div class="w-100">
+                                    <div class="progress mb-3 mt-3" id="progress-wrapper" style="height: 16px; display: none;" role="progressbar" aria-label="Video upload progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                                        <div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0">
+                                            0%
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" id="upload-video-btn" class="btn btn-primary">Загрузить видео</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <h6>Описание</h6>
+                        <textarea name="text" class="form-control" id="text">{{ form_data.get('values', {}).get('text', '') or video.text }}</textarea>
+                    </div>
+
+                    <div class="w-100 d-flex flex-column p-3 mb-3 text-bg-light rounded-2 border">
+                        <div class="row align-items-center">
+                            <div class="col-12 mb-2">
+                                <h6>Приложение к уроку</h6>
+                            </div>
+
+                            {% if video.file %}
+                                <div class="col-lg-5 mb-3 mb-lg-0">
+                                    <div class="ratio ratio-16x9 file__preview">
+                                        <div>
+                                            <button type="button" onclick="deleteFileVideo(this)" class="btn btn-danger">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                            <a href="{{ url_for('video_file', video_id=video.id) }}" target="_blank" class="border rounded-2">
+                                                <div>
+                                                    <span class="badge text-bg-primary">{{ video.file_ext }}</span>
+                                                    <span class="badge text-bg-primary">{{ video.file_size | filesizeformat }}</span>
+                                                </div>
+                                                <p class="m-0 fs-5">{{ video.filename }} &#8599;</p>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <div class="{% if video.file %} col-lg-7 {% else %} col-12 {% endif %}">
+                                {% if video.file %}
+                                    <p>Загрузить другой файл</p>
+                                {% endif %}
+                                <input type="file" class="form-control w-100 mb-2 rounded-2 imageInput {{ form_data.get('errors', {}).get('file', {}).get('error', '') }}" name="file" id="myFile">
+                                <ul class="requirements_list">
+                                    <li>Вес файла не более 100МВ</li>
+                                </ul>
+                                <div class="text-danger small">
+                                    {{ form_data.get('errors', {}).get('file', {}).get('message', '') }}
+                                </div>
+                                <div class="text-danger small" id="deleteFileErrorBlock"></div>
+
+                                <script>
+                                    document.getElementById('myFile').addEventListener('change', function() {
+                                        const maxSize = 100 * 1024 * 1024; // 100 MB
+                                        const file = this.files[0];
+                                        const errorBlock = document.getElementById('deleteFileErrorBlock');
+
+                                        if (file && file.size > maxSize) {
+                                            errorBlock.textContent = `Файл слишком большой! Максимум 100MB`;
+                                            this.value = ''; // очищаем поле
+                                        } else {
+                                            errorBlock.textContent = ''; // очищаем сообщение об ошибке
+                                        }
+                                    });
+                                </script>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between gap-4 align-items-center">
+                        <div class="form-check form-switch w-50 mb-3">
+                            <input class="form-check-input" type="checkbox" role="switch" name="is_active" id="is_active" {% if video.is_active %} checked {% endif %}>
+                            <label class="form-check-label" for="is_active">
+                                Активное?
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="number" name="order" class="form-control {{ form_data.get('errors', {}).get('order', {}).get('error', '') }}" id="order" placeholder="Порядковый номер" value="{{ video.order }}">
+                        <label for="order">Порядковый номер</label>
+                        <div class="text-danger small mt-1 ms-2">
+                            {{ form_data.get('errors', {}).get('order', {}).get('message', '') }}
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch w-50 mb-3 mt-4">
+                        <input class="form-check-input" type="checkbox" role="switch" name="to_notify" id="to_notify">
+                        <label class="form-check-label" for="to_notify">
+                            Уведомить об обновлении всех пользователей?
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary fs-5">Сохранить изменения</button>
+                    <a href="{{ url_for('get_materials_page') }}" type="button" class="btn btn-secondary fs-5">Отмена</a>
+                    <span class="btn btn-danger fs-5" data-bs-toggle="modal" data-bs-target="#delete_modal">Удалить</span>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="delete_modal">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Удалить видео</h5>
+                    <button class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <form action="{{ url_for('video_delete', video_id=video.id) }}" method="post" novalidate>
+                    <div class="modal-body">
+                        <p class="m-0">Вы уверены, что хотите удалить видео <strong>«{{ video.title }}»</strong>?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-danger">Удалить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', path='js/videos/upload-video.js') }}"></script>
+    <script src="{{ url_for('static', path='js/videos/delete-cover.js') }}"></script>
+    <script src="{{ url_for('static', path='js/videos/delete-video.js') }}"></script>
+    <script src="{{ url_for('static', path='js/videos/delete-file.js') }}"></script>
+    <script src="{{ url_for('static', path='js/upload_image.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@blowstack/ckeditor5-full-free-build@latest/build/ckeditor.js"></script>
+    <script>
+        ClassicEditor
+            .create(document.querySelector('#text'), {
+                removePlugins: [ 'Title' ],
+                toolbar: [
+                    'heading', '|',
+                    'bold', 'italic', 'underline', 'strikethrough', '|',
+                    'fontSize', 'fontFamily', 'fontColor', 'fontBackgroundColor', '|',
+                    'alignment', '|',
+                    'bulletedList', 'numberedList', '|',
+                    'link', '|',
+                    'blockQuote', 'insertTable', '|',
+                    'undo', 'redo', '|',
+                    'wordCount', 'findAndReplace', 'wordCount',
+                ],
+                mediaEmbed: {
+                    toolbar: [ 'mediaEmbed' ]
+                }
+            })
+            .catch(error => console.error(error));
+    </script>
+
+{% endblock %}

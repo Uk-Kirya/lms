@@ -1,0 +1,387 @@
+{% extends 'admin/includes/base.html' %}
+
+{% block title %}
+    Студенты — Панель администратора
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-12 mb-4 mb-md-5 mt-3">
+                <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='%236c757d'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_admin') }}">Главная</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Студенты</li>
+                    </ol>
+                </nav>
+                <h1>Студенты</h1>
+            </div>
+            <div class="col-12">
+                <div class="filters">
+                    <button class="btn btn-outline-primary w-100" data-bs-toggle="collapse" data-bs-target="#filters">
+                        Поиск и фильтрация
+                        <i class="bi bi-filter"></i>
+                    </button>
+                    <div class="collapse" id="filters">
+                        <form class="d-flex flex-column" method="get" id="filter_form">
+                            <div class="d-flex flex-column flex-md-row w-100 gap-3 align-items-justify justify-content-between mb-3">
+                                <div class="form-floating w-100">
+                                    <input type="text" name="query" class="form-control rounded-3" id="query" value="{{ query or '' }}" placeholder="Имя, E-mail или ID пользователя">
+                                    <label for="query">Имя, E-mail или ID пользователя</label>
+                                </div>
+                                <button type="submit" class="btn btn-success ps-5 pe-5 rounded-3">Искать</button>
+                            </div>
+                            <div class="d-flex flex-column flex-sm-row gap-3 w-100 justify-content-between mb-5 text-bg-light p-3 rounded-3">
+                                <div class="w-100">
+                                    <div class="form-floating">
+                                        <select class="form-select" name="active" id="active">
+                                            <option value="all" {% if active == 'all' %} selected {% endif %}>Все</option>
+                                            <option value="active" {% if active == 'active' %} selected {% endif %}>Активные</option>
+                                            <option value="inactive" {% if active == 'inactive' %} selected {% endif %}>Не активные</option>
+                                        </select>
+                                        <label for="active">Активность</label>
+                                    </div>
+                                </div>
+                                <div class="w-100">
+                                    <div class="form-floating">
+                                        <select class="form-select" name="verified" id="verified">
+                                            <option value="all" {% if verified == 'all' %} selected {% endif %}>Все</option>
+                                            <option value="verified" {% if verified == 'verified' %} selected {% endif %}>Подтвержден</option>
+                                            <option value="unverified" {% if verified == 'unverified' %} selected {% endif %}>Не подтвержден</option>
+                                        </select>
+                                        <label for="verified">Подтвержден</label>
+                                    </div>
+                                </div>
+                                <div class="w-100">
+                                    <div class="form-floating">
+                                        <select class="form-select" name="course" id="course">
+                                            <option value="all" {% if verified == 'all' %} selected {% endif %}>Все</option>
+                                            <option value="verified" {% if verified == 'verified' %} selected {% endif %}>Курс 1</option>
+                                            <option value="unverified" {% if verified == 'unverified' %} selected {% endif %}>Курс 2</option>
+                                            <option value="unverified" {% if verified == 'unverified' %} selected {% endif %}>Курс 3</option>
+                                        </select>
+                                        <label for="course">Курс</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% if students %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr style="white-space: nowrap;">
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Имя</th>
+                                    <th scope="col">Почта</th>
+                                    <th scope="col">Дата регистрации</th>
+                                    <th scope="col">Активный</th>
+                                    <th scope="col">Подтвержден</th>
+                                    <th scope="col">Курсы</th>
+                                    <th scope="col"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in students %}
+                                    <tr class="align-items-center" style="white-space: nowrap;">
+                                        <th scope="row">{{ student.id }}</th>
+                                        <td>{{ student.biography.name or '...' }}</td>
+                                        <td>{{ student.email }}</td>
+                                        <td>{{ student.created_at_msk }}</td>
+                                        <td>{% if student.is_active %}✅{% else %}❌{% endif %}</td>
+                                        <td>{% if student.is_verified %}✅{% else %}❌{% endif %}</td>
+                                        <td>
+                                            <div class="dropdown student__courses__list">
+                                                <!-- Курсов нет -->
+                                                <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    Список курсов
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li class="dropdown-item"><span>🟢</span> Курс 1</li>
+                                                    <li class="dropdown-item"><span>🟠</span> Курс 2</li>
+                                                    <li class="dropdown-item"><span>🟢</span> Курс 3</li>
+                                                </ul>
+                                            </div>
+                                        </td>
+                                        <td class="text-end">
+                                            <button
+                                                    class="btn btn-primary btn-sm"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#user__{{ student.id }}"
+                                            >Подробнее</button>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if search_result %}
+                        <div class="row">
+                            <div class="col text-center mt-3">
+                                <a href="{{ url_for('get_students_list') }}" class="btn btn-primary">Все студенты</a>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    {% if search_result %}
+                        <div class="row">
+                            <div class="col text-center d-flex flex-column gap-2 align-items-center">
+                                <p class="fs-5">Студентов {{ query_text }} не обнаружено!</p>
+                                <a href="{{ url_for('get_students_list') }}" class="btn btn-primary">Все студенты</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="empty__block">
+                            <picture>
+                                <img src="{{ url_for('static', path='img/empty.svg') }}" alt="">
+                            </picture>
+                            <p>Студентов нет ...</p>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+            {% if total_pages > 1 %}
+                <div class="col-12 mt-4">
+                    <nav>
+                        <ul class="pagination pagination-sm justify-content-center">
+                            {% for p in range(1, total_pages + 1) %}
+                                {% if p == page %}
+                                    <li class="page-item active" aria-current="page">
+                                        <span class="page-link">{{ p }}</span>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('get_students_list') }}?page={{ p }}{{ query_params_active }}{{ query_params_verified }}">
+                                            {{ p }}
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                    </nav>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% for student in students %}
+        <div class="modal fade" id="user__{{ student.id }}">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5">{{ student.biography.name or student.email }}</h1>
+                        <button class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form method="post">
+
+                        <input type="hidden" value="{{ csrf_token }}" name="csrf_token">
+                        <input type="hidden" value="{{ student.id }}" name="student_id">
+
+                        <div class="modal-body">
+                            {% if student.biography.photo %}
+                                <div class="ratio ratio-1x1 student__photo">
+                                    <div>
+                                        <picture>
+                                            <img src="{{ url_for('uploads', path=student.biography.photo) }}" alt="">
+                                        </picture>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <div class="row">
+                                <div class="col-lg-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" name="name" class="form-control" id="name" placeholder="Имя" value="{{ student.biography.name or '...' }}" readonly>
+                                        <label for="name">Имя</label>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" name="surname" class="form-control" id="surname" placeholder="Фамилия" value="{{ student.biography.surname or '...' }}" readonly>
+                                        <label for="surname">Фамилия</label>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" name="patronymic" class="form-control" id="patronymic" placeholder="E-mail" value="{{ student.biography.patronymic or '...' }}" readonly>
+                                        <label for="patronymic">Отчество</label>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" name="female" class="form-control" id="female" placeholder="Пол" value="{{ student.biography.female or '...' }}" readonly>
+                                        <label for="female">Пол</label>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="date" name="date_of_birth" class="form-control" id="date_of_birth" placeholder="Дата рождения" value="{{ student.biography.date_of_birth or '...' }}" readonly>
+                                        <label for="date_of_birth">Дата рождения</label>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" name="phone" class="form-control" id="phone" placeholder="Телефон" value="{{ student.biography.phone or '...' }}" readonly>
+                                        <label for="phone">Телефон</label>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="email" name="email" class="form-control" id="email" placeholder="E-mail" value="{{ student.email }}" readonly>
+                                        <label for="email">E-mail</label>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" name="country" class="form-control" id="country" placeholder="Страна" value="{{ student.biography.country or '...' }}" readonly>
+                                        <label for="country">Страна</label>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" name="city" class="form-control" id="city" placeholder="Город" value="{{ student.biography.city or '...' }}" readonly>
+                                        <label for="city">Город</label>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" name="district" class="form-control" id="district" placeholder="Улица" value="{{ student.biography.district or '...' }}" readonly>
+                                        <label for="district">Улица</label>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" name="house" class="form-control" id="house" placeholder="Дом" value="{{ student.biography.house or '...' }}" readonly>
+                                        <label for="house">Дом</label>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" name="apartment" class="form-control" id="apartment" placeholder="Квартира" value="{{ student.biography.apartment or '...' }}" readonly>
+                                        <label for="apartment">Квартира</label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="mb-3">
+                                        <button class="btn btn-outline-secondary w-100" name="action" value="reset_password">
+                                            Сбросить пароль
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {# Чекбоксы и информация #}
+                            <div class="d-flex flex-wrap p-3 pb-0 text-start bg-body-tertiary rounded-3 mb-3">
+
+                                {# Активность пользователя #}
+                                <div class="form-check form-switch w-50 mb-3">
+                                    <input
+                                            class="form-check-input"
+                                            type="checkbox"
+                                            role="switch"
+                                            name="is_active"
+                                            id="active_{{ student.id }}"
+                                            {% if student.is_active %} checked {% endif %}
+                                    >
+                                    <label class="form-check-label" for="active_{{ student.id }}">
+                                        Активный?
+                                    </label>
+                                </div>
+
+                                {# Статус верификации пользователя через E-mail #}
+                                <div class="d-flex gap-2 w-50 mb-3">
+                                    <div>
+                                        {% if student.is_verified %}✅{% else %}❌{% endif %}
+                                    </div>
+                                    Подтвержден?
+                                </div>
+
+                                {#
+                                <div class="form-check form-switch w-50">
+                                    <input
+                                            class="form-check-input"
+                                            type="checkbox"
+                                            role="switch"
+                                            name="is_verified"
+                                            id="verified_{{ student.id }}"
+                                            {% if student.is_verified %}
+                                                checked
+                                            {% endif %}
+                                    >
+                                    <label class="form-check-label" for="verified_{{ student.id }}">
+                                         Подтвержден?
+                                    </label>
+                                </div>
+                                #}
+
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col d-flex flex-column gap-2">
+                                    <b>Список курсов</b>
+                                    <ul>
+                                        <li>Курс 1</li>
+                                        <li>Курс 2</li>
+                                        <li>Курс 3</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="row student__analytics mb-3">
+                                <div class="col-lg-4 mt-3">
+                                    Последний визит:<br><b>{{ student.last_login_msk }}</b>
+                                </div>
+                                <div class="col-lg-4 mt-3">
+                                    Дата создания:<br><b>{{ student.created_at_msk }}</b>
+                                </div>
+                                <div class="col-lg-4 mt-3">
+                                    Последнее изменение:<br><b>{{ student.updated_at_msk }}</b>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" name="action" value="upgrade_student">
+                                Сохранить
+                            </button>
+                            <a class="btn btn-danger" data-bs-toggle="modal" data-bs-dismiss="#modal" data-bs-target="#delete__confirm__{{ student.id }}">Удалить</a>
+                            <a class="btn btn-secondary" data-bs-dismiss="modal">Отмена</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="delete__confirm__{{ student.id }}">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5">Подтверждение удаления</h1>
+                        <button class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form method="post">
+                        <input type="hidden" value="{{ csrf_token }}" name="csrf_token">
+                        <input type="hidden" value="{{ student.id }}" name="student_id">
+                        <div class="modal-body text-start">
+                            <p>Вы уверены, что хотите удалить пользователя{% if student.biography.name %} <b>{{ student.biography.name }}</b>{% endif %}?</p>
+                            <p><i>E-mail: {{ student.email }}</i></p>
+                            <button class="btn btn-danger" name="action" value="delete_student">Удалить</button>
+                            <a data-bs-dismiss="#modal" data-bs-toggle="modal" data-bs-target="#user__{{ student.id }}" class="btn btn-secondary">Отмена</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    {% endfor %}
+
+    <script>
+        // Существующий код для фильтров
+        document.querySelectorAll('#active, #verified').forEach(select => {
+            select.addEventListener('change', () => {
+                const pageInput = document.querySelector('input[name="page"]');
+                if (pageInput) pageInput.value = '1';
+                document.getElementById('filter_form').submit();
+            });
+        });
+    </script>
+
+{% endblock %}

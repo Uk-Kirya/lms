@@ -1,0 +1,98 @@
+{% for category in categories %}
+    <div class="modal fade" id="edit_category_{{ category.id }}">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ category.title }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <form novalidate>
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="category_id" value="{{ category.id }}" readonly>
+
+                    <div class="modal-body uploadImageBlock">
+
+                        <div class="form-floating mb-3">
+                            <input type="text" name="title" class="form-control" id="title_{{ category.id }}" placeholder="Заголовок" value="{{ category.title }}">
+                            <label for="title_{{ category.id }}">Заголовок</label>
+                            <div class="text-danger small mt-1 ms-2" id="error_2_title"></div>
+                        </div>
+
+                        <div class="w-100 d-flex flex-column p-3 mb-3 text-bg-light rounded-2 border">
+                            <div class="row align-items-center uploadImageBlock">
+                                <div class="col-12 mb-2">
+                                    <h6>Обложка категории</h6>
+                                </div>
+                                <div class="col-lg-5 mb-3 mb-lg-0">
+                                    <div class="ratio ratio-16x9 w-100 edit__cover__image imagePreview">
+                                        <div>
+                                            <picture>
+                                                <img src="{% if category.cover %}{{ url_for('uploads', path=category.cover) }}{% else %}{{ url_for('static', path='img/auth__bg.png') }}{% endif %}" alt="" class="rounded-2 previewImg">
+                                            </picture>
+                                        </div>
+                                    </div>
+                                    <label for="delete_cover" class="delete_cover_label">
+                                        <input type="checkbox" name="delete_cover" id="delete_cover">
+                                        удалить обложку при сохранении?
+                                    </label>
+                                </div>
+                                <div class="col-lg-7">
+                                    {% if category.cover %}
+                                        <p>Загрузить другую обложку</p>
+                                    {% endif %}
+
+                                    <input type="file" class="form-control w-100 rounded-2 imageInput mb-2" name="cover">
+                                    <ul class="requirements_list">
+                                        <li>Вес файла не более 3МВ</li>
+                                        <li>Форматы: PNG / JPG / JPEG / WebP</li>
+                                    </ul>
+                                    <div class="text-danger small mt-1 ms-2 uploadImageValidationError" id="error_2_cover"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <textarea name="description" class="form-control" id="description_{{ category.id }}" placeholder="Описание" style="height: 150px;">{{ category.description }}</textarea>
+                            <label for="description_{{ category.id }}">Описание</label>
+                            <div class="text-danger small mt-1 ms-2" id="error_2_description"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-between gap-4 align-items-center">
+                            <div class="form-check form-switch w-50 mb-3">
+                                <input class="form-check-input" type="checkbox" role="switch" name="is_active" id="is_active_{{ category.id }}" {% if category.is_active %} checked {% endif %}>
+                                <label class="form-check-label" for="is_active_{{ category.id }}">
+                                    Активная?
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="number" name="order" class="form-control" id="order_{{ category.id }}" placeholder="Порядковый номер"  value="{{ category.order }}">
+                            <label for="order_{{ category.id }}">Порядковый номер</label>
+                            <div class="text-danger small mt-1 ms-2" id="error_2_order"></div>
+                        </div>
+                        <div id="errors__global__2" class="text-danger small mb-2"></div>
+
+                        <div class="form-check form-switch w-50 mb-3 mt-4">
+                            <input class="form-check-input" type="checkbox" role="switch" name="to_notify" id="to_notify">
+                            <label class="form-check-label" for="to_notify">
+                                Уведомить об обновлении всех пользователей?
+                            </label>
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#delete_category_{{ category.id }}">Удалить</button>
+                        <button type="button" class="btn btn-primary" onclick="saveCategory(this)">Сохранить изменения</button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+{% endfor %}
+
+<script src="{{ url_for('static', path='js/categories/update.js') }}"></script>

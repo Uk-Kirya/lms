@@ -1,0 +1,133 @@
+{% extends 'admin/includes/base.html' %}
+
+{% block title %}
+    Сообщения — Панель администратора
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-12 mb-4 mb-md-5 mt-3">
+                <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='%236c757d'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_admin') }}">Главная</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Сообщения</li>
+                    </ol>
+                </nav>
+                <h1>Сообщения</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col mb-2">
+                <div class="filters">
+                    <button class="btn btn-outline-primary w-100" data-bs-toggle="collapse" data-bs-target="#filters">
+                        Поиск и фильтрация
+                        <i class="bi bi-filter"></i>
+                    </button>
+                    <div class="collapse" id="filters">
+                        <form class="d-flex flex-column" method="get" id="filter_form">
+                            <div class="d-flex flex-column flex-md-row w-100 gap-3 align-items-justify justify-content-between mb-3">
+                                <div class="form-floating w-100">
+                                    <input type="text" name="query" class="form-control rounded-3" id="query" value="{{ query or '' }}" placeholder="Поиск по имени">
+                                    <label for="query">Поиск по имени</label>
+                                </div>
+                                <div class="form-floating w-25">
+                                    <select class="form-select" name="status" id="status">
+                                        <option value="all" {% if status == 'all' %} selected {% endif %}>
+                                            Все
+                                        </option>
+                                        <option value="is_read" {% if status == 'is_read' %} selected {% endif %}>
+                                            Только прочитанные
+                                        </option>
+                                        <option value="is_new" {% if status == 'is_new' %} selected {% endif %}>
+                                            Новые
+                                        </option>
+                                    </select>
+                                    <label for="status">Статус сообщений</label>
+                                </div>
+                                <button type="submit" class="btn btn-success ps-5 pe-5 rounded-3">Искать</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            {% for user in users %}
+                <div class="col-6 col-md-4 col-lg-3 mb-4">
+                    <div class="user__message rounded-2">
+                        {% if user.new_message %}
+                            <em class="notification__dot"></em>
+                        {% endif %}
+                        <div class="ratio ratio-1x1">
+                            <div>
+                                <a href="{{ url_for('get_user_messages', user=user.id) }}">
+                                    {% if user.photo %}
+                                        <picture>
+                                            <img src="{{ url_for('uploads', path=user.photo) }}" alt="">
+                                        </picture>
+                                    {% else %}
+                                        <picture>
+                                            <img src="{{ url_for('static', path='img/ava.png') }}" alt="">
+                                        </picture>
+                                    {% endif %}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column align-items-start">
+                            <a href="{{ url_for('get_user_messages', user=user.id) }}">{{ user }}</a>
+                            cообщений: {{ user.count_messages }}
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty__block">
+                    <picture>
+                        <img src="{{ url_for('static', path='img/empty.svg') }}" alt="">
+                    </picture>
+                    {% if search_result %}
+                        <p>Пользователя с именем <b>«{{ query }}»</b> не найдено</p>
+                    {% else %}
+                        <p>Сообщений от пользователей пока нет ...</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            {% if total_pages > 1 %}
+                <div class="col-12 mt-4 mb-4">
+                    <nav>
+                        <ul class="pagination pagination-sm justify-content-center">
+                            {% for p in range(1, total_pages + 1) %}
+                                {% if p == page %}
+                                    <li class="page-item active" aria-current="page">
+                                        <span class="page-link">{{ p }}</span>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('get_messages') }}?page={{ p }}?status={{ status }}">
+                                            {{ p }}
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                    </nav>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('#status').forEach(select => {
+            select.addEventListener('change', () => {
+                const pageInput = document.querySelector('input[name="page"]');
+                if (pageInput) pageInput.value = '1';
+                document.getElementById('filter_form').submit();
+            });
+        });
+    </script>
+
+{% endblock %}

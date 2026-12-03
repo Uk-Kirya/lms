@@ -1,0 +1,219 @@
+{% extends 'profile/includes/base.html' %}
+
+{% block title %}
+    {{ video.title }}
+{% endblock %}
+
+{% block content %}
+    <main>
+        <div class="container category__detail__block">
+            <div class="row {% if user.id == 1 %} justify-content-center {% endif %}">
+                <div class="col-lg-8 video__inner__block">
+                    <a href="{{ url_for('category_page', slug=video.category.slug) }}" class="back__link">
+                        <picture>
+                            <img src="{{ url_for('static', path='img/back__arrow.svg') }}" alt="">
+                        </picture>
+                        Вернуться назад
+                    </a>
+                    <h1 class="mb-4">{{ video.title }}</h1>
+                    {% if video.video %}
+                        <div>
+                            <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+                            <script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
+
+                            <div class="rounded-2 video__preview ratio ratio-16x9">
+                                <video id="player" playsinline controls>
+                                    <source src="{{ url_for('video_stream', video_id=video.id) }}" type="video/mp4" />
+                                </video>
+                            </div>
+
+                            <script>
+                                const player = new Plyr('#player', {
+                                    controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'fullscreen'],
+                                    settings: [],
+                                });
+                            </script>
+                        </div>
+                    {% else %}
+                        <div class="ratio ratio-16x9 video__cover__inner">
+                            <div>
+                                <picture>
+                                    {% if video.cover %}
+                                        <img src="{{ url_for('uploads', path=video.cover) }}" alt="">
+                                    {% else %}
+                                        <img src="{{ url_for('static', path='img/auth__bg.png') }}" alt="">
+                                    {% endif %}
+                                </picture>
+                            </div>
+                        </div>
+                    {% endif %}
+                    {% if video.text %}
+                        <div class="video__text">
+                            <h4 class="mb-3">Описание</h4>
+                            {{ video.text | safe }}
+                        </div>
+                    {% endif %}
+                    {% if video.file %}
+                        <div class="video__file">
+                            <span>{{ video.file_ext[1:] | upper }}</span>
+                            <p class="m-0">{{ video.filename }}<br><i>{{ video.file_size | filesizeformat }}</i></p>
+                            <a href="{{ url_for('video_file', video_id=video.id) }}" target="_blank" class="ms-auto">
+                                <picture>
+                                    <img src="{{ url_for('static', path='img/download.svg') }}" alt="">
+                                </picture>
+                                Скачать файл
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+                {% if user.id != 1 %}
+                    <div class="col-lg-4 mt-5 mt-lg-0">
+                        <div class="chat__block">
+                            <div>
+                                <h6>Чат с куратором</h6>
+                                {% if messages %}
+                                    <div class="messages__block">
+                                        {% for message in messages %}
+                                            <div class="message__block {% if message.sender_id == 1 %} curator__message {% else %} your__message {% endif %}">
+                                                <p>{{ message.text }}</p>
+                                                {% if message.file %}
+                                                    <a href="{{ url_for('message_file', message_id=message.id) }}" target="_blank" class="mb-2">
+                                                        <picture>
+                                                            <img src="{{ url_for('static', path='img/att.svg') }}" alt="">
+                                                        </picture>
+                                                        Прикрепленный файл
+                                                    </a>
+                                                {% endif %}
+                                                <div class="d-flex align-items-center gap-2 justify-content-end w-100">
+                                                    {{ message.created_at | datetime }}
+                                                    {% if message.sender_id != 1 %}
+                                                        <picture style=" {% if message.is_new %}opacity: .3;{% endif %}">
+                                                            <img src="{{ url_for('static', path='img/check_message.svg') }}" alt="">
+                                                        </picture>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <div class="no__chat__block">
+                                        <div>
+                                            <picture>
+                                                <img src="{{ url_for('static', path='img/chat.png') }}" alt="" width="160">
+                                            </picture>
+                                            <p>Начните общение с куратором</p>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                <script>
+                                    window.addEventListener('DOMContentLoaded', function() {
+                                        const messagesBlock = document.querySelector('.messages__block');
+                                        messagesBlock.scrollTop = messagesBlock.scrollHeight;
+                                    });
+                                </script>
+                            </div>
+                            <form action="{{ url_for('send_message') }}" method="post" enctype="multipart/form-data" class="chat__message">
+
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <input type="hidden" name="video_id" value="{{ video.id }}">
+                                <input type="hidden" name="sender_id" value="{{ user.id }}">
+                                <input type="hidden" name="recipient_id" value="1">
+
+                                <textarea name="message" id="message_field" placeholder="Ваше сообщение" class="{{ form_data.get('errors', {}).get('message', {}).get('error', '') }}">{{ form_data.get('values', {}).get('message', '') or '' }}</textarea>
+                                <div class="text-danger small">{{ form_data.get('errors', {}).get('message', {}).get('message', '') }}</div>
+
+                                <p id="file-hint">Максимальный вес файла: <span>100 MB</span></p>
+                                <p id="file-name" style="display:none;">
+                                    Прикрепленный файл: <span></span>
+                                    <button type="button" id="remove-file">Отменить прикрепление</button>
+                                </p>
+                                <p id="file-error" class="danger" style="display:none;">Вес файла превышает 100 MB</p>
+                                <div class="text-danger small {% if form_data.get('errors', {}) %} pb-3 {% endif %}">
+                                    {{ form_data.get('errors', {}).get('file', {}).get('message', '') }}
+                                </div>
+
+                                <div>
+                                    <label>
+                                        <input type="file" id="file-input" name="file">
+                                        <picture>
+                                            <img src="{{ url_for('static', path='img/att.svg') }}" alt="">
+                                        </picture>
+                                    </label>
+                                    <button type="button" class="disabled" id="send_button">Отправить</button>
+                                </div>
+                            </form>
+                            <p class="chat__block__text">Куратор отвечает в течение 24х часов</p>
+                            <script>
+                                const fileInput = document.getElementById('file-input');
+                                const fileHint = document.getElementById('file-hint');
+                                const fileName = document.getElementById('file-name');
+                                const fileError = document.getElementById('file-error');
+                                const removeBtn = document.getElementById('remove-file');
+                                const messageField = document.getElementById('message_field');
+                                const sendBtn = document.getElementById('send_button');
+
+                                const MAX_SIZE = 1024 * 1024 * 100; // 100 MB
+
+                                // Функция для обновления состояния кнопки
+                                function updateButtonState() {
+                                    const messageText = messageField.value;
+                                    const hasNonWhitespaceChar = messageText.trim().length > 0;
+
+                                    if (hasNonWhitespaceChar) {
+                                        // Если есть хотя бы один непробельный символ
+                                        sendBtn.removeAttribute('disabled');
+                                        sendBtn.classList.remove('disabled');
+                                        sendBtn.type = 'submit';
+                                    } else {
+                                        // Если поле пустое или состоит только из пробелов
+                                        sendBtn.setAttribute('disabled', 'disabled');
+                                        sendBtn.classList.add('disabled');
+                                        sendBtn.type = 'button';
+                                    }
+                                }
+
+                                // Слушаем событие input на textarea (срабатывает при каждом вводе/удалении)
+                                messageField.addEventListener('input', updateButtonState);
+
+                                // Также проверяем при загрузке страницы (на случай, если поле предзаполнено)
+                                updateButtonState();
+
+                                fileInput.addEventListener('change', function () {
+                                    const file = this.files[0];
+
+                                    // сброс
+                                    fileHint.style.display = 'none';
+                                    fileName.style.display = 'none';
+                                    fileError.style.display = 'none';
+
+                                    if (!file) {
+                                        fileHint.style.display = 'block';
+                                        return;
+                                    }
+
+                                    if (file.size > MAX_SIZE) {
+                                        fileError.style.display = 'block';
+                                        return;
+                                    }
+
+                                    fileName.style.display = 'block';
+                                    fileName.querySelector('span').textContent = file.name;
+                                });
+
+                                // удаление файла
+                                removeBtn.addEventListener('click', function () {
+                                    fileInput.value = ''; // очищаем input
+
+                                    // возвращаем исходное состояние
+                                    fileName.style.display = 'none';
+                                    fileError.style.display = 'none';
+                                    fileHint.style.display = 'block';
+                                });
+                            </script>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+{% endblock %}

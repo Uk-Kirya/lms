@@ -1,0 +1,39 @@
+{% for category in categories %}
+    <div class="modal fade" id="delete_category_{{ category.id }}">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Удалить категорию</h5>
+                    <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            data-bs-toggle="modal"
+                            data-bs-target="#edit_category_{{ category.id }}"
+                            aria-label="Закрыть"
+                    ></button>
+                </div>
+                <form novalidate>
+                    <div class="modal-body">
+                        <p class="m-0">Вы уверены, что хотите удалить категорию <strong>«{{ category.title }}»</strong>?</p>
+                        <div class="text-danger small mb-2 errors__global__3"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button
+                                type="button"
+                                class="btn btn-secondary"
+                                data-bs-dismiss="modal"
+                                data-bs-toggle="modal"
+                                data-bs-target="#edit_category_{{ category.id }}"
+                        >Отмена</button>
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="category_id" value="{{ category.id }}" readonly>
+                        <button type="button" class="btn btn-danger" onclick="deleteCategory(this)">Удалить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endfor %}
+
+<script src="{{ url_for('static', path='js/categories/delete.js') }}"></script>

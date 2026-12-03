@@ -1,0 +1,93 @@
+{% extends 'profile/includes/base.html' %}
+
+{% block title %}
+    Профиль
+{% endblock %}
+
+{% block content %}
+    <main>
+        <div class="container hello__block">
+
+            {% if not user.is_verified %}
+                <div class="row d-lg-none mb-2">
+                    <div class="col">
+                        <a href="{{ url_for('edit_profile') }}#confirm" class="button__red__stroke">
+                            <picture>
+                                <img src="{{ url_for('static', path='img/warning.svg') }}" alt="">
+                            </picture>
+                            Подтвердить E-mail
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="row">
+                <div class="col">
+                    <div>
+                        <h1 class="m-0">
+                            Добро пожаловать{% if user.biography.name %}, {{ user.biography.name }}!{% else %}!{% endif %}
+                        </h1>
+                    </div>
+                </div>
+            </div>
+
+            <!--
+            <div class="row mt-2">
+
+                <div class="col-md-6 col-lg-4 mt-4">
+                    <div class="category__card">
+                        <a href="#">
+                            <div class="ratio ratio-16x9">
+                                <div>
+                                    <picture>
+                                        <img src="{{ url_for('static', path='img/auth__bg.png') }}" alt="">
+                                    </picture>
+                                </div>
+                            </div>
+                        </a>
+                        <div class="category__card__text">
+                            <a href="#">
+                                <h2>Название курса 1</h2>
+                            </a>
+                            <p>
+                                3 видео
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 mt-4">
+                    <div class="category__card">
+                        <a href="#">
+                            <div class="ratio ratio-16x9">
+                                <div>
+                                    <picture>
+                                        <img src="{{ url_for('static', path='img/auth__bg.png') }}" alt="">
+                                    </picture>
+                                </div>
+                            </div>
+                        </a>
+                        <div class="category__card__text">
+                            <a href="#">
+                                <h2>Название курса 2</h2>
+                            </a>
+                            <p>
+                                Видео пока не загружены
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            -->
+
+            <div class="empty__block">
+                <picture>
+                    <img src="{{ url_for('static', path='img/empty.png') }}" alt="">
+                </picture>
+                <p>У вас пока нет курсов ...</p>
+                <p>Выберите подходящий курс</p>
+                <p><a href="https://los-it.ru#packages" target="_blank" class="button__fill">Выбрать курс</a></p>
+            </div>
+
+        </div>
+    </main>
+{% endblock %}

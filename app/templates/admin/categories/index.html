@@ -1,0 +1,187 @@
+{% extends 'admin/includes/base.html' %}
+
+{% block title %}
+    Категории — Панель администратора
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-12 mb-4 mb-md-5 mt-3">
+                <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='%236c757d'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_admin') }}">Главная</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_materials_page') }}">Материалы</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Категории</li>
+                    </ol>
+                </nav>
+                <h1>Категории</h1>
+            </div>
+            {% if query_count  %}
+                <div class="col-12">
+                    <div class="filters">
+                        <button class="btn btn-outline-primary w-100" data-bs-toggle="collapse" data-bs-target="#filters">
+                            Поиск и фильтрация
+                            <i class="bi bi-filter"></i>
+                        </button>
+                        <div class="collapse" id="filters">
+                            <form class="d-flex flex-column" method="get" id="filter_form">
+                                <div class="d-flex flex-column flex-md-row w-100 gap-3 align-items-justify justify-content-between mb-3">
+                                    <div class="form-floating w-100">
+                                        <input type="text" name="query" class="form-control rounded-3" id="query" value="{{ query or '' }}" placeholder="Имя, E-mail или ID пользователя">
+                                        <label for="query">Поиск по названию категории</label>
+                                    </div>
+                                    <button type="submit" class="btn btn-success ps-5 pe-5 rounded-3">Искать</button>
+                                </div>
+                                <div class="d-flex flex-column flex-sm-row gap-3 w-100 justify-content-between mb-4 text-bg-light p-3 rounded-3">
+                                    <div class="w-100">
+                                        <div class="form-floating">
+                                            <select class="form-select" name="active" id="active">
+                                                <option value="all" {% if active == 'all' %} selected {% endif %}>Все</option>
+                                                <option value="active" {% if active == 'active' %} selected {% endif %}>Активные</option>
+                                                <option value="inactive" {% if active == 'inactive' %} selected {% endif %}>Не активные</option>
+                                            </select>
+                                            <label for="active">Активность</label>
+                                        </div>
+                                    </div>
+                                    <div class="w-100">
+                                        <div class="form-floating">
+                                            <select class="form-select" name="videos" id="videos">
+                                                <option value="all" {% if videos == 'all' %} selected {% endif %}>Все</option>
+                                                <option value="with_videos" {% if videos == 'with_videos' %} selected {% endif %}>С видео</option>
+                                                <option value="without_videos" {% if videos == 'without_videos' %} selected {% endif %}>Без видео</option>
+                                            </select>
+                                            <label for="videos">Наличие видеозаписей</label>
+                                        </div>
+                                    </div>
+                                    <div class="w-100">
+                                        <div class="form-floating">
+                                            <select class="form-select" name="sort" id="sort">
+                                                <option value="" selected disabled>По умолчанию</option>
+                                                <option value="asc" {% if sort == 'asc' %} selected {% endif %}>Новые</option>
+                                                <option value="desc" {% if sort == 'desc' %} selected {% endif %}>Старые</option>
+                                            </select>
+                                            <label for="sort">Показать сначала</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% for category in categories %}
+                <div class="col-md-6 col-lg-4 col-xl-3 mb-4" id="cat__{{ category.id }}">
+                    <div class="card w-100">
+                        <div class="ratio ratio-16x9 category__photo" data-bs-target="#edit_category_{{ category.id }}"
+                                    data-bs-toggle="modal">
+                            <div>
+                                <div class="tags">
+                                    {% if category.is_active %}
+                                        <span class="badge rounded-pill text-bg-success">Активная</span>
+                                    {% else %}
+                                        <span class="badge rounded-pill text-bg-secondary">Не активная</span>
+                                    {% endif %}
+                                </div>
+                                <picture class="rounded-2">
+                                    {% if category.cover %}
+                                        <img src="{{ url_for('uploads', path=category.cover) }}" alt="">
+                                    {% else %}
+                                        <img src="{{ url_for('static', path='img/auth__bg.png') }}" alt="">
+                                    {% endif %}
+                                </picture>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="card-title m-0" data-bs-target="#edit_category_{{ category.id }}" data-bs-toggle="modal">
+                                {{ category.title }}
+                            </h6>
+                        </div>
+                        <div class="card-footer">
+                            <div class="text-body-secondary d-flex align-items-center gap-2">
+                                {% if category.videos %}
+                                    <i class="bi bi-camera-video"></i>
+                                    {{ category.videos | length }}
+                                {% else %}
+                                    Категория пустая
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+
+            {% if not query_count %}
+                <div class="empty__block">
+                    <picture>
+                        <img src="{{ url_for('static', path='img/empty.svg') }}" alt="">
+                    </picture>
+                    <p>Категорий нет ...</p>
+                </div>
+            {% endif %}
+
+            {% if total_pages > 1 %}
+                <div class="col-12 mt-4 mb-4">
+                    <nav>
+                        <ul class="pagination pagination-sm justify-content-center">
+                            {% for p in range(1, total_pages + 1) %}
+                                {% if p == page %}
+                                    <li class="page-item active" aria-current="page">
+                                        <span class="page-link">{{ p }}</span>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('categories_page') }}?page={{ p }}{{ query_params_active }}{{ query_params_videos }}{{ query_params_sort }}">
+                                            {{ p }}
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                    </nav>
+                </div>
+            {% endif %}
+
+            {% if search_result %}
+                {% if not categories %}
+                    <div class="row mb-5">
+                        <div class="col text-center d-flex flex-column gap-2 align-items-center">
+                            {% if query %}
+                                <p>По запросу <strong>«{{ query }}»</strong> ничего не найдено!</p>
+                            {% else %}
+                                <p>По заданным параметрам ничего не найдено!</p>
+                            {% endif %}
+                            <a href="{{ url_for('categories_page') }}" class="btn btn-primary">Все категории</a>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
+
+            <div class="col-12 mt-4">
+                <button class="btn btn-primary w-100 fs-5 p-3" data-bs-toggle="modal" data-bs-target="#add_category">
+                    Добавить категорию
+                    <i class="bi bi-plus-lg"></i>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    {% include 'admin/categories/create.html' %}
+    {% include 'admin/categories/update.html' %}
+    {% include 'admin/categories/delete.html' %}
+
+    <script src="{{ url_for('static', path='js/upload_image.js') }}"></script>
+
+    <script>
+        document.querySelectorAll('#active, #videos, #sort').forEach(select => {
+            select.addEventListener('change', () => {
+                const pageInput = document.querySelector('input[name="page"]');
+                if (pageInput) pageInput.value = '1';
+                document.getElementById('filter_form').submit();
+            });
+        });
+    </script>
+
+{% endblock %}

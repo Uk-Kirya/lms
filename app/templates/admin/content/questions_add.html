@@ -1,0 +1,79 @@
+{% extends 'admin/includes/base.html' %}
+
+{% block title %}
+    Новый вопрос-ответ — Панель администратора
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-12 mb-4 mb-md-5 mt-3">
+                <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='%236c757d'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_admin') }}">Главная</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('content_page') }}">Контент</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('content_questions') }}">Вопрос-ответ</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Новый вопрос-ответ</li>
+                    </ol>
+                </nav>
+                <h1>Новый вопрос-ответ</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="col-lg-7">
+                    <div class="mb-4">
+                        <h6>Вопрос</h6>
+                        <input type="text" name="title" class="form-control p-3 {{ form_data.get('errors', {}).get('title', {}).get('error', '') }}" placeholder="Вопрос" value="{{ form_data.get('values', {}).get('title', '') or '' }}">
+                        <div class="text-danger small mt-1 ms-2">
+                            {{ form_data.get('errors', {}).get('title', {}).get('message', '') }}
+                        </div>
+                    </div>
+                    <div class="form-floating mb-4">
+                        <h6>Ответ</h6>
+                        <textarea name="text" class="form-control" id="text"></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <h6>Порядок</h6>
+                        <input type="number" name="order" class="form-control p-3 {{ form_data.get('errors', {}).get('order', {}).get('error', '') }}" placeholder="Порядок" value="{{ form_data.get('values', {}).get('order', '') or '0' }}">
+                        <div class="text-danger small mt-1 ms-2">
+                            {{ form_data.get('errors', {}).get('order', {}).get('message', '') }}
+                        </div>
+                    </div>
+                    <div class="d-flex gap-4">
+                        <button type="submit" class="btn btn-primary fs-5 w-50">Сохранить</button>
+                        <a href="{{ url_for('content_questions') }}" class="btn btn-outline-secondary fs-5 w-50">Отмена</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@blowstack/ckeditor5-full-free-build@latest/build/ckeditor.js"></script>
+    <script>
+        ClassicEditor
+            .create(document.querySelector('#text'), {
+                removePlugins: [ 'Title' ],
+                toolbar: [
+                    'heading', '|',
+                    'bold', 'italic', 'underline', 'strikethrough', '|',
+                    'fontSize', 'fontFamily', 'fontColor', 'fontBackgroundColor', '|',
+                    'alignment', '|',
+                    'bulletedList', 'numberedList', '|',
+                    'link', '|',
+                    'blockQuote', 'insertTable', '|',
+                    'undo', 'redo', '|',
+                    'wordCount', 'findAndReplace', 'wordCount',
+                ],
+                mediaEmbed: {
+                    toolbar: [ 'mediaEmbed' ]
+                }
+            })
+            .catch(error => console.error(error));
+    </script>
+
+{% endblock %}

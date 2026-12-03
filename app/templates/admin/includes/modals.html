@@ -1,0 +1,88 @@
+<div class="offcanvas offcanvas-end" id="menu">
+    <div class="offcanvas-header">
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Закрыть"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="menu__row__1">
+            <a href="{{ url_for('get_admin') }}">
+                <i class="bi bi-grid-1x2-fill"></i>
+                Главная
+            </a>
+            <a href="{{ url_for('get_admin_profile') }}">
+                <i class="bi bi-person-fill"></i>
+                Профиль
+            </a>
+            <a href="{{ url_for('get_profile') }}" target="_blank">
+                <i class="bi bi-laptop-fill"></i>
+                Платформа &#8599;
+            </a>
+            <a href="{{ url_for('logout') }}">
+                <i class="bi bi-door-closed-fill"></i>
+                Выход
+            </a>
+        </div>
+        <hr class="mt-4">
+        <div class="row mt-4">
+            <div class="col-6 mb-4">
+                <div class="card text-center h-100">
+                    <a href="{{ url_for('get_materials_page') }}">
+                        <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                            <i class="bi bi-folder2-open"></i>
+                            <h5 class="card-title mb-0">Материалы</h5>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            <div class="col-6 mb-4">
+                <div class="card text-center h-100">
+                    <a href="{{ url_for('content_page') }}">
+                        <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                            <i class="bi bi-body-text"></i>
+                            <h5 class="card-title mb-0">Контент</h5>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            <div class="col-6 mb-4">
+                <div class="card text-center h-100">
+                    <a href="{{ url_for('get_options') }}">
+                        <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                            <i class="bi bi-sliders"></i>
+                            <h5 class="card-title mb-0">Общие настройки</h5>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            <div class="col-6 mb-4">
+                <div class="card text-center h-100">
+                    <a href="{{ url_for('get_students_list') }}">
+                        <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                            <i class="bi bi-people"></i>
+                            <h5 class="card-title mb-0">Студенты</h5>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            <div class="col-6 mb-4">
+                <div class="card text-center h-100">
+                    <a href="{{ url_for('get_messages') }}">
+                        <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                            <i class="bi bi-chat-left-dots"></i>
+                            <h5 class="card-title mb-0">Сообщения</h5>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            <div class="col-6 mb-4">
+                <div class="card text-center h-100">
+                    <a href="{{ url_for('get_payments') }}">
+                        <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                            <i class="bi bi-cash-coin"></i>
+                            <h5 class="card-title mb-0">Платежи</h5>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

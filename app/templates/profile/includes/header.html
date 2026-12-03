@@ -1,0 +1,67 @@
+<header>
+    <div class="container profile__header">
+        <div class="row">
+            <div class="col">
+                <div>
+                    <div class="logo__status">
+
+                        <a href="{{ url_for('get_profile') }}">
+                            {% if logotype or name_platform %}
+                                <div>
+                                    {% if logotype %}
+                                        <picture class="logotype__header">
+                                            <img src="{{ url_for('uploads', path=logotype) }}" alt="" width="48">
+                                        </picture>
+                                    {% endif %}
+                                    {% if name_platform %}
+                                        <h5 class="name__platform">{{ name_platform }}</h5>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <img src="{{ url_for('static', path='img/logo.svg') }}" alt="" width="48">
+                            {% endif %}
+                        </a>
+
+                        {% if user %}
+                            <div>
+                                {% if not user.is_verified %}
+                                    <button class="button__red__stroke" onclick="window.location.href='{{ url_for('edit_profile') }}#confirm'">
+                                        <picture>
+                                            <img src="{{ url_for('static', path='img/warning.svg') }}" alt="">
+                                        </picture>
+                                        Подтвердить аккаунт
+                                    </button>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                    {% if user %}
+                        <div>
+
+                            <a href="{{ url_for('notifications_page') }}" class="notifications">
+                                {% if notifications_count > 0 %}
+                                    <span>{{ notifications_count }}</span>
+                                {% endif %}
+                                <picture>
+                                    <img src="{{ url_for('static', path='img/notification.svg') }}" alt="">
+                                </picture>
+                            </a>
+
+                            <div class="user__photo">
+                                <a href="{{ url_for('edit_profile') }}">
+                                    <picture>
+                                        <img src="{% if user.biography.photo %}{{ url_for('uploads', path=user.biography.photo) }}{% else %}{{ url_for('static', path='img/ava.png') }}{% endif %}" alt="">
+                                    </picture>
+                                </a>
+                            </div>
+
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    </div>
+</header>

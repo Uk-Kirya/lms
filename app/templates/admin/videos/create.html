@@ -1,0 +1,175 @@
+{% extends 'admin/includes/base.html' %}
+
+{% block title %}
+    Новое видео — Панель администратора
+{% endblock %}
+
+{% block content %}
+
+    <div class="container">
+        <div class="row">
+            <div class="col-12 mb-4 mb-md-5 mt-3">
+                <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='%236c757d'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_admin') }}">Главная</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_materials_page') }}">Материалы</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Новое видео</li>
+                    </ol>
+                </nav>
+                <h1>Новое видео</h1>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-8">
+                <form method="post" enctype="multipart/form-data">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <div class="form-floating mb-3">
+                        <input type="text" name="title" class="form-control {{ form_data.get('errors', {}).get('title', {}).get('error', '') }}" id="title" placeholder="Заголовок" value="{{ form_data.get('values', {}).get('title', '') or '' }}">
+                        <label for="title">Заголовок</label>
+                        <div class="text-danger small mt-1 ms-2">
+                            {{ form_data.get('errors', {}).get('title', {}).get('message', '') }}
+                        </div>
+                    </div>
+
+                    <div class="w-100 d-flex flex-column p-3 mb-3 text-bg-light rounded-2 border">
+                        <div class="row align-items-center uploadImageBlock">
+                            <div class="col-12 mb-2">
+                                <h6>Обложка видео</h6>
+                            </div>
+                            <div class="col-lg-5 mb-3 mb-lg-0">
+                                <div class="ratio ratio-16x9 w-100 edit__cover__image imagePreview">
+                                    <div>
+                                        <picture>
+                                            <img src="{{ url_for('static', path='img/auth__bg.png') }}" alt="" class="rounded-2 previewImg">
+                                        </picture>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-7">
+                                <input type="file" class="form-control w-100 mb-2 rounded-2 imageInput {{ form_data.get('errors', {}).get('cover', {}).get('error', '') }}" name="cover">
+                                <ul class="requirements_list">
+                                    <li>Вес файла не более 3МВ</li>
+                                    <li>Форматы: PNG / JPG / JPEG / WebP</li>
+                                </ul>
+                                <div class="text-danger small uploadImageValidationError">
+                                    {{ form_data.get('errors', {}).get('cover', {}).get('message', '') }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if categories %}
+                        <div class="form-floating mb-3">
+                            <select class="form-select {{ form_data.get('errors', {}).get('category', {}).get('error', '') }}" name="category_id" id="categoriesSelect">
+                                <option value="" disabled selected>Выберите категорию</option>
+                                {% for category in categories %}
+                                    <option value="{{ category.id }}" {% if form_data.get('values', {}).get('category_id', '')|int == category.id %} selected {% endif %}>
+                                        {{ category.title }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <label for="categoriesSelect">Категория</label>
+                            <div class="text-danger small mt-1 ms-2">
+                                {{ form_data.get('errors', {}).get('category', {}).get('message', '') }}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="form-floating mb-3">
+                        <h6>Описание</h6>
+                        <textarea name="text" class="form-control" id="text">{{ form_data.get('values', {}).get('text', '') or '' }}</textarea>
+                    </div>
+
+                    <div class="w-100 d-flex flex-column p-3 mb-3 text-bg-light rounded-2 border">
+                        <div class="row align-items-center">
+                            <div class="col-12 mb-2">
+                                <h6>Приложение к уроку</h6>
+                            </div>
+                            <div class="col-12">
+                                <input type="file" class="form-control w-100 mb-2 rounded-2 imageInput {{ form_data.get('errors', {}).get('file', {}).get('error', '') }}" name="file" id="myFile">
+                                <ul class="requirements_list">
+                                    <li>Вес файла не более 5МВ</li>
+                                </ul>
+                                <div class="text-danger small" id="fileError">
+                                    {{ form_data.get('errors', {}).get('file', {}).get('message', '') }}
+                                </div>
+
+                                <script>
+                                    document.getElementById('myFile').addEventListener('change', function() {
+                                        const maxSize = 100 * 1024 * 1024; // 100 MB
+                                        const file = this.files[0];
+                                        const errorBlock = document.getElementById('fileError');
+
+                                        if (file && file.size > maxSize) {
+                                            errorBlock.textContent = `Файл слишком большой! Максимум 100MB`;
+                                            this.value = ''; // очищаем поле
+                                        } else {
+                                            errorBlock.textContent = ''; // очищаем сообщение об ошибке
+                                        }
+                                    });
+                                </script>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between gap-4 align-items-center">
+                        <div class="form-check form-switch w-50 mb-3">
+                            <input class="form-check-input" type="checkbox" role="switch" name="is_active" id="is_active" checked>
+                            <label class="form-check-label" for="is_active">
+                                Активное?
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="number" name="order" class="form-control {{ form_data.get('errors', {}).get('order', {}).get('error', '') }}" id="order" placeholder="Порядковый номер" value="{{ form_data.get('values', {}).get('order', '') or 0 }}">
+                        <label for="order">Порядковый номер</label>
+                        <div class="text-danger small mt-1 ms-2">
+                            {{ form_data.get('errors', {}).get('order', {}).get('message', '') }}
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch w-50 mb-3 mt-4">
+                        <input class="form-check-input" type="checkbox" role="switch" name="to_notify" id="to_notify">
+                        <label class="form-check-label" for="to_notify">
+                            Уведомить о создании всех пользователей?
+                        </label>
+                    </div>
+
+                    <div class="justify-content-start gap-2">
+                        <button type="submit" class="btn btn-primary fs-5">Создать видео</button>
+                        <a href="{{ url_for('get_materials_page') }}" type="button" class="btn btn-secondary fs-5">Отмена</a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', path='js/upload_image.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@blowstack/ckeditor5-full-free-build@latest/build/ckeditor.js"></script>
+    <script>
+        ClassicEditor
+            .create(document.querySelector('#text'), {
+                removePlugins: [ 'Title' ],
+                toolbar: [
+                    'heading', '|',
+                    'bold', 'italic', 'underline', 'strikethrough', '|',
+                    'fontSize', 'fontFamily', 'fontColor', 'fontBackgroundColor', '|',
+                    'alignment', '|',
+                    'bulletedList', 'numberedList', '|',
+                    'link', '|',
+                    'blockQuote', 'insertTable', '|',
+                    'undo', 'redo', '|',
+                    'wordCount', 'findAndReplace', 'wordCount',
+                ],
+                mediaEmbed: {
+                    toolbar: [ 'mediaEmbed' ]
+                }
+            })
+            .catch(error => console.error(error));
+    </script>
+
+{% endblock %}

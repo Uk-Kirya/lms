@@ -1,0 +1,19 @@
+{% if not agreed %}
+    <div id="policyAlert">
+        <div>
+            Этот сайт использует cookie — так мы делаем его удобнее для вас. Оставаясь здесь, вы соглашаетесь с нашей «<a href="{{ url_for('get_page', slug='politika-konfidentsialnosti') }}">Политикой конфиденциальности</a>».
+        </div>
+        <button type="button" onclick="agreeToPolicy()" class="button__fill">Окей!</button>
+    </div>
+    <script>
+        function agreeToPolicy() {
+            fetch('/agreed-to-policy', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'ok') {
+                    document.getElementById('policyAlert').style.display = 'none';
+                }
+            });
+        }
+    </script>
+{% endif %}

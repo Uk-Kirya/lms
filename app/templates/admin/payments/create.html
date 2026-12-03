@@ -1,0 +1,153 @@
+{% extends 'admin/includes/base.html' %}
+
+{% block title %}
+    Новый платеж — Панель администратора
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-12 mb-4 mb-md-5 mt-3">
+                <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='%236c757d'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_admin') }}">Главная</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_payments') }}">Платежи</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Новый платеж</li>
+                    </ol>
+                </nav>
+                <h1>Новый платеж</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <form method="post" enctype="multipart/form-data">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div class="col-lg-7">
+
+                    <div class="mb-4 form-floating">
+                        <input type="email" name="email" id="email" class="form-control {{ form_data.get('errors', {}).get('email', {}).get('error', '') }}" placeholder="E-mail" value="{{ form_data.get('values', {}).get('email', '') or '' }}">
+                        <label for="email">E-mail</label>
+                        <div class="text-danger small mt-1 ms-2">
+                            {{ form_data.get('errors', {}).get('email', {}).get('message', '') }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4 form-floating">
+                        <input type="number" name="price" id="price" class="form-control {{ form_data.get('errors', {}).get('price', {}).get('error', '') }}" placeholder="Стоимость ({{ currency }})" value="{{ form_data.get('values', {}).get('price', '') or '' }}">
+                        <label for="price">Стоимость ({{ currency }})</label>
+                        <div class="text-danger small mt-1 ms-2">
+                            {{ form_data.get('errors', {}).get('price', {}).get('message', '') }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4 form-floating">
+                        <select
+                            class="form-select"
+                            id="product"
+                            name="product"
+                        >
+                            <option value="Premium" selected>Premium</option>
+                            <option value="VIP">VIP</option>
+                        </select>
+                        <label for="product">Выберите продукт</label>
+
+                        <div class="text-danger small mt-1 ms-2">
+                            {{ form_data.get('errors', {}).get('product', {}).get('message', '') }}
+                        </div>
+                    </div>
+
+                    {# Поле для выбора даты окончания VIP #}
+                    <div
+                        class="vip-date-wrapper w-100 mt-2 mb-3"
+                        id="vip-date-wrapper"
+                        style="display: none;"
+                    >
+                        <div class="form-floating">
+                            <input
+                                type="date"
+                                name="support_duration"
+                                class="form-control"
+                                id="support_duration"
+                            >
+                            <label for="support_duration">
+                                Дата окончания поддержки
+                            </label>
+                        </div>
+
+                        <small class="text-muted">
+                            Оставьте пустым для бессрочной поддержки
+                        </small>
+                    </div>
+
+                    <div class="mb-4 form-floating">
+                        <input type="text" name="receipt_url" id="receipt_url" class="form-control" placeholder="Ссылка на чек" value="{{ form_data.get('values', {}).get('receipt_url', '') or '' }}">
+                        <label for="receipt_url">Ссылка на чек</label>
+                    </div>
+
+                    <div class="w-100 d-flex flex-column p-3 mb-3 text-bg-light rounded-2 border">
+                        <div class="row align-items-center">
+                            <div class="col-12 mb-2">
+                                <h6>Чек</h6>
+                            </div>
+                            <div class="col-12">
+                                <input type="file" class="form-control w-100 mb-2 rounded-2 imageInput {{ form_data.get('errors', {}).get('receipt_file', {}).get('error', '') }}" name="receipt_file" id="myFile">
+                                <ul class="requirements_list">
+                                    <li>Вес файла не более 5МВ</li>
+                                </ul>
+                                <div class="text-danger small" id="fileError">
+                                    {{ form_data.get('errors', {}).get('receipt_file', {}).get('message', '') }}
+                                </div>
+
+                                <script>
+                                    document.getElementById('myFile').addEventListener('change', function() {
+                                        const maxSize = 5 * 1024 * 1024; // 5 MB
+                                        const file = this.files[0];
+                                        const errorBlock = document.getElementById('fileError');
+
+                                        if (file && file.size > maxSize) {
+                                            errorBlock.textContent = `Файл слишком большой! Максимум 5MB`;
+                                            this.value = ''; // очищаем поле
+                                        } else {
+                                            errorBlock.textContent = ''; // очищаем сообщение об ошибке
+                                        }
+                                    });
+                                </script>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-4">
+                        <button type="submit" class="btn btn-primary fs-5 w-50">Создать платеж</button>
+                        <a href="{{ url_for('get_payments') }}" class="btn btn-outline-secondary fs-5 w-50">Отмена</a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', path='js/upload_image.js') }}"></script>
+    <script>
+        const productSelect = document.getElementById('product');
+        const vipWrapper = document.getElementById('vip-date-wrapper');
+        const vipDate = document.getElementById('support_duration');
+
+        productSelect.addEventListener('change', function () {
+
+            if (this.value === 'VIP') {
+                vipWrapper.style.display = 'block';
+                vipDate.disabled = false;
+            } else {
+                vipWrapper.style.display = 'none';
+                vipDate.disabled = true;
+                vipDate.value = '';
+            }
+
+        });
+    </script>
+
+{% endblock %}

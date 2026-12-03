@@ -1,0 +1,85 @@
+{% extends 'profile/includes/base.html' %}
+
+{% block title %}
+    {{ category.title }}
+{% endblock %}
+
+{% block content %}
+    <main>
+        <div class="container category__detail__block">
+            <div class="row">
+                <div class="col-lg-3 category__description">
+                    <div>
+                        <a href="{{ url_for('get_profile') }}" class="back__link">
+                            <picture>
+                                <img src="{{ url_for('static', path='img/back__arrow.svg') }}" alt="">
+                            </picture>
+                            Вернуться назад
+                        </a>
+                        <div class="ratio ratio-16x9">
+                            <div>
+                                {% if category.cover %}
+                                    <picture>
+                                        <img src="{{ url_for('uploads', path=category.cover) }}" alt="">
+                                    </picture>
+                                {% else %}
+                                    <picture>
+                                        <img src="{{ url_for('static', path='img/auth__bg.png') }}" alt="">
+                                    </picture>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="category__card__text gap-0">
+                            <h5 class="mb-0">{{ category.title }}</h5>
+                            <p>{{ category.description }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-9">
+                    <div class="ps-lg-5 pt-4 pt-lg-0">
+                        <div class="row">
+
+                            {% for video in category.videos %}
+                                <div class="col-lg-4">
+                                    <div class="category__card">
+                                        <a href="{{ url_for('video_page', slug=category.slug, video_slug=video.slug) }}">
+                                            <div class="ratio ratio-16x9">
+                                                <div>
+                                                    {% if video.duration %}
+                                                        <i>{{ video.duration | video_duration }}</i>
+                                                    {% endif %}
+                                                    {% if video.cover %}
+                                                        <picture>
+                                                            <img src="{{ url_for('uploads', path=video.cover) }}" alt="">
+                                                        </picture>
+                                                    {% else %}
+                                                        <picture>
+                                                            <img src="{{ url_for('static', path='img/auth__bg.png') }}" alt="">
+                                                        </picture>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </a>
+                                        <div class="category__card__text">
+                                            <a href="{{ url_for('video_page', slug=category.slug, video_slug=video.slug) }}">
+                                                <h6 class="mb-0">{{ video.title }}</h6>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="col text__block text-center pt-lg-5">
+                                    <picture>
+                                        <img src="{{ url_for('static', path='img/empty_folder.png') }}" alt="" width="200px">
+                                    </picture>
+                                    <p>Видео пока не загружены</p>
+                                </div>
+                            {% endfor %}
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}

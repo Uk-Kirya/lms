@@ -1,0 +1,343 @@
+{% extends 'admin/includes/base.html' %}
+
+{% block title %}
+    Чат с пользователем {{ user.name }} — Панель администратора
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-12 mb-4 mb-md-5 mt-3">
+                <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='%236c757d'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_admin') }}">Главная</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_messages') }}">Сообщения</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_user_messages', user=user.id) }}">{{ user.name }}</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ video.title }}</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4">
+                <div class="user__mini">
+                    <div class="ratio ratio-1x1">
+                        <div data-bs-toggle="modal" data-bs-target="#user__info">
+                            {% if user.photo %}
+                                <picture>
+                                    <img src="{{ url_for('uploads', path=user.photo) }}" alt="">
+                                </picture>
+                            {% else %}
+                                <picture>
+                                    <img src="{{ url_for('static', path='img/ava.png') }}" alt="">
+                                </picture>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div>
+                        <b data-bs-toggle="modal" data-bs-target="#user__info">{{ user.name }}</b>
+                        <span>{{ user.email }}</span>
+                    </div>
+                </div>
+                <div class="card video__admin__card">
+                    <div class="ratio ratio-16x9 m-0">
+                        <div>
+                            <div class="tags">
+                                {% if video.is_active %}
+                                    <span class="badge rounded-pill text-bg-success">Активное</span>
+                                {% else %}
+                                    <span class="badge rounded-pill text-bg-secondary">Не активная</span>
+                                {% endif %}
+
+                                {% if video.for_premium %}
+                                    <span class="badge rounded-pill text-bg-warning">Для Premium</span>
+                                {% endif %}
+                            </div>
+                            <a href="{{ url_for('update_video', video_id=video.id) }}">
+                                <picture class="rounded-2">
+                                    {% if video.cover %}
+                                        <img src="{{ url_for('uploads', path=video.cover) }}" alt="">
+                                    {% else %}
+                                        <img src="{{ url_for('static', path='img/auth__bg.png') }}" alt="">
+                                    {% endif %}
+                                </picture>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <a href="{{ url_for('update_video', video_id=video.id) }}">
+                            <h6 class="card-title m-0">{{ video.title }}</h6>
+                        </a>
+                    </div>
+                    <div class="card-footer">
+                        <div class="text-body-secondary d-flex align-items-center gap-2">
+                            <i class="bi bi-folder"></i>
+                            {{ video.category.title }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8 mt-4 mt-lg-0">
+                <div class="chat__block">
+                    {% for message in messages %}
+                        <div class="message__block {% if message.sender_id == user.id %} message__by__user {% endif %}">
+                            {% if message.sender_id == user.id %}
+                                {{ message.sender }}
+                            {% else %}
+                                Вы
+                            {% endif %}
+                            <div>
+                                <p>{{ message.text }}</p>
+                                {% if message.file %}
+                                    <a href="{{ url_for('message_file', message_id=message.id) }}" target="_blank">
+                                        <svg width="13" height="14" viewBox="0 0 13 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M9.05315 3.74688L3.20099 9.25951C2.70376 9.7279 2.70375 10.4873 3.20099 10.9557C3.69823 11.4241 4.50442 11.4241 5.00166 10.9557L11.7541 4.59498C12.7486 3.65819 12.7486 2.13937 11.7541 1.20259C10.7597 0.265804 9.14729 0.265804 8.15282 1.20259L1.61879 7.35754C1.55591 7.41676 1.52447 7.44638 1.49487 7.47562C0.876702 8.08635 0.522359 8.89218 0.501022 9.73579C0.5 9.77618 0.5 9.81806 0.5 9.90183C0.5 10.0929 0.5 10.1884 0.504086 10.2692C0.592488 12.0157 2.07569 13.4129 3.92981 13.4962C4.01552 13.5 4.11694 13.5 4.31978 13.5C4.4087 13.5 4.45317 13.5 4.49605 13.499C5.39161 13.4789 6.24707 13.1452 6.89541 12.5628C6.92646 12.535 6.9579 12.5053 7.02078 12.4461L11.7541 7.98737" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                        Прикрепленный файл
+                                    </a>
+                                {% endif %}
+                                <span>
+                                    {{ message.created_at | datetime }}
+                                    {% if message.sender_id == 1 %}
+                                        <svg style="{% if message.is_new %}opacity: .3; filter: grayscale(1);{% endif %}" width="16" height="8" viewBox="0 0 16 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M9.77093 0.231509C9.70478 0.158151 9.62608 0.099926 9.53938 0.0601915C9.45267 0.0204571 9.35966 0 9.26573 0C9.1718 0 9.07879 0.0204571 8.99208 0.0601915C8.90538 0.099926 8.82668 0.158151 8.76053 0.231509L3.45949 6.07013L1.23235 3.61259C1.16367 3.53961 1.08259 3.48223 0.993752 3.44372C0.904911 3.40521 0.810045 3.38633 0.714569 3.38814C0.619093 3.38996 0.524877 3.41244 0.437301 3.45431C0.349725 3.49618 0.270503 3.55661 0.204159 3.63215C0.137815 3.7077 0.085649 3.79687 0.050638 3.89459C0.015627 3.99231 -0.00154303 4.09666 0.000108809 4.20167C0.00176064 4.30669 0.0222019 4.41032 0.0602651 4.50665C0.0983283 4.60298 0.153268 4.69012 0.221948 4.76309L2.95429 7.76849C3.02044 7.84185 3.09914 7.90007 3.18585 7.93981C3.27256 7.97954 3.36556 8 3.45949 8C3.55343 8 3.64643 7.97954 3.73314 7.93981C3.81985 7.90007 3.89855 7.84185 3.96469 7.76849L9.77093 1.38201C9.84315 1.30872 9.9008 1.21977 9.94022 1.12077C9.97965 1.02176 10 0.914848 10 0.806761C10 0.698675 9.97965 0.59176 9.94022 0.492754C9.9008 0.393749 9.84315 0.304798 9.77093 0.231509V0.231509Z" fill="white"/>
+                                            <path d="M15.7709 0.231509C15.7048 0.158151 15.6261 0.099926 15.5394 0.0601915C15.4527 0.0204571 15.3597 0 15.2657 0C15.1718 0 15.0788 0.0204571 14.9921 0.0601915C14.9054 0.099926 14.8267 0.158151 14.7605 0.231509L9.45949 6.07013L7.23235 3.61259C7.16367 3.53961 7.08259 3.48223 6.99375 3.44372C6.90491 3.40521 6.81004 3.38633 6.71457 3.38814C6.61909 3.38996 6.52488 3.41244 6.4373 3.45431C6.34972 3.49618 6.2705 3.55661 6.20416 3.63215C6.13782 3.7077 6.08565 3.79687 6.05064 3.89459C6.01563 3.99231 5.99846 4.09666 6.00011 4.20167C6.00176 4.30669 6.0222 4.41032 6.06027 4.50665C6.09833 4.60298 6.15327 4.69012 6.22195 4.76309L8.95429 7.76849C9.02044 7.84185 9.09914 7.90007 9.18585 7.93981C9.27256 7.97954 9.36556 8 9.45949 8C9.55343 8 9.64643 7.97954 9.73314 7.93981C9.81985 7.90007 9.89855 7.84185 9.96469 7.76849L15.7709 1.38201C15.8432 1.30872 15.9008 1.21977 15.9402 1.12077C15.9796 1.02176 16 0.914848 16 0.806761C16 0.698675 15.9796 0.59176 15.9402 0.492754C15.9008 0.393749 15.8432 0.304798 15.7709 0.231509V0.231509Z" fill="white"/>
+                                        </svg>
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                <script>
+                    window.addEventListener('DOMContentLoaded', function() {
+                        const messagesBlock = document.querySelector('.chat__block');
+                        messagesBlock.scrollTop = messagesBlock.scrollHeight;
+                    });
+                </script>
+                <div class="send__message__block">
+                    <form action="{{ url_for('send_message') }}" method="post" enctype="multipart/form-data" class="chat__message">
+
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="video_id" value="{{ video.id }}">
+                        <input type="hidden" name="sender_id" value="{{ request.state.user.id }}">
+                        <input type="hidden" name="recipient_id" value="{{ user.id }}">
+
+                        <div class="form-floating">
+                            <textarea name="message" id="message_field" class="form-control {{ form_data.get('errors', {}).get('message', {}).get('error', '') }}" placeholder="Ваше сообщение" style="height: 100px">{{ form_data.get('values', {}).get('message', '') or '' }}</textarea>
+                            <label for="message_field">Ваше сообщение</label>
+                        </div>
+
+                        <div class="text-danger small">
+                            {{ form_data.get('errors', {}).get('message', {}).get('message', '') }}
+                        </div>
+
+                        <div class="text-danger small {% if form_data.get('errors', {}) %} mt-2 mb-2 {% endif %}">
+                            {{ form_data.get('errors', {}).get('file', {}).get('message', '') }}
+                        </div>
+
+                        <div class="send__message__admin">
+                            <div>
+                                <label>
+                                    <input type="file" id="file-input" name="file">
+                                    <picture>
+                                        <img src="{{ url_for('static', path='img/att.svg') }}" alt="">
+                                    </picture>
+                                </label>
+                            </div>
+                            <p id="file-hint">Максимальный вес файла: <span>100 MB</span></p>
+                            <p id="file-name" style="display:none;">
+                                Прикрепленный файл: <span></span><br>
+                                <button type="button" id="remove-file">
+                                    Отменить прикрепление
+                                </button>
+                            </p>
+                            <p id="file-error" class="danger" style="display:none;">Вес файла превышает 100 MB</p>
+                        </div>
+
+                            <button type="button" class="disabled btn btn-primary ps-4 pe-4" id="send_button">Отправить</button>
+                    </form>
+                    <script>
+                        const fileInput = document.getElementById('file-input');
+                        const fileHint = document.getElementById('file-hint');
+                        const fileName = document.getElementById('file-name');
+                        const fileError = document.getElementById('file-error');
+                        const removeBtn = document.getElementById('remove-file');
+                        const messageField = document.getElementById('message_field');
+                        const sendBtn = document.getElementById('send_button');
+
+                        const MAX_SIZE = 1024 * 1024 * 100; // 100 MB
+
+                        // Функция для обновления состояния кнопки
+                        function updateButtonState() {
+                            const messageText = messageField.value;
+                            const hasNonWhitespaceChar = messageText.trim().length > 0;
+
+                            if (hasNonWhitespaceChar) {
+                                // Если есть хотя бы один непробельный символ
+                                sendBtn.removeAttribute('disabled');
+                                sendBtn.classList.remove('disabled');
+                                sendBtn.type = 'submit';
+                            } else {
+                                // Если поле пустое или состоит только из пробелов
+                                sendBtn.setAttribute('disabled', 'disabled');
+                                sendBtn.classList.add('disabled');
+                                sendBtn.type = 'button';
+                            }
+                        }
+
+                        // Слушаем событие input на textarea (срабатывает при каждом вводе/удалении)
+                        messageField.addEventListener('input', updateButtonState);
+
+                        // Также проверяем при загрузке страницы (на случай, если поле предзаполнено)
+                        updateButtonState();
+
+                        fileInput.addEventListener('change', function () {
+                            const file = this.files[0];
+
+                            // сброс
+                            fileHint.style.display = 'none';
+                            fileName.style.display = 'none';
+                            fileError.style.display = 'none';
+
+                            if (!file) {
+                                fileHint.style.display = 'block';
+                                return;
+                            }
+
+                            if (file.size > MAX_SIZE) {
+                                fileError.style.display = 'block';
+                                return;
+                            }
+
+                            fileName.style.display = 'block';
+                            fileName.querySelector('span').textContent = file.name;
+                        });
+
+                        // удаление файла
+                        removeBtn.addEventListener('click', function () {
+                            fileInput.value = ''; // очищаем input
+
+                            // возвращаем исходное состояние
+                            fileName.style.display = 'none';
+                            fileError.style.display = 'none';
+                            fileHint.style.display = 'block';
+                        });
+                    </script>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="user__info">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5">{{ user.name }}</h1>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form>
+                    <input type="hidden" value="{{ csrf_token }}" name="csrf_token">
+                    <input type="hidden" value="{{ user.id }}" name="student_id">
+                    <div class="modal-body">
+                        {% if user.photo %}
+                            <div class="ratio ratio-1x1 student__photo">
+                                <div>
+                                    <picture>
+                                        <img src="{{ url_for('uploads', path=user.photo) }}" alt="">
+                                    </picture>
+                                </div>
+                            </div>
+                        {% endif %}
+                        <div class="form-floating mb-3">
+                            <input
+                                    type="text"
+                                    name="name"
+                                    class="form-control"
+                                    id="name"
+                                    placeholder="Имя"
+                                    value="{{ user.name }}"
+                                    readonly
+                            >
+                            <label for="name">Имя</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input
+                                    type="email"
+                                    name="email"
+                                    class="form-control"
+                                    id="email"
+                                    placeholder="E-mail"
+                                    value="{{ user.email }}"
+                                    readonly
+                            >
+                            <label for="email">E-mail</label>
+                        </div>
+                        <div class="d-flex flex-wrap pt-1 text-start">
+                            <div class="d-flex gap-2 w-50 mb-3">
+                                <div>
+                                    {% if user.is_active %}
+                                        ✅
+                                    {% else %}
+                                        ❌
+                                    {% endif %}
+                                </div>
+                                Активный?
+                            </div>
+                            <div class="d-flex gap-2 w-50 mb-3">
+                                <div>
+                                    {% if user.is_verified %}
+                                        ✅
+                                    {% else %}
+                                        ❌
+                                    {% endif %}
+                                </div>
+                                Подтвержден?
+                            </div>
+                            <div class="d-flex gap-2 w-50 mb-3">
+                                <div>
+                                    {% if user.is_premium %}
+                                        ✅
+                                    {% else %}
+                                        ❌
+                                    {% endif %}
+                                </div>
+                                PREMIUM?
+                            </div>
+                            <div class="d-flex gap-2 w-50 mb-3">
+                                <div>
+                                    {% if user.is_vip %}
+                                        ✅
+                                    {% else %}
+                                        ❌
+                                    {% endif %}
+                                </div>
+                                VIP?
+                            </div>
+                        </div>
+                        <ul class="list-group mt-4 mb-3" style="font-size: .75rem;">
+                            <li class="list-group-item d-flex justify-content-between">
+                                Последний визит: <b>{{ user.last_login_msk }}</b>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                Дата создания: <b>{{ user.created_at_msk }}</b>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                Последнее изменение: <b>{{ user.updated_at_msk }}</b>
+                            </li>
+                            {% if user.is_vip %}
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Окончание VIP: <b>{{ user.vip_duration or 'Бессрочно' }}</b>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

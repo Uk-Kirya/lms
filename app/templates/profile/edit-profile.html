@@ -1,0 +1,259 @@
+{% extends 'profile/includes/base.html' %}
+
+{% block title %}
+    Редактирование профиля
+{% endblock %}
+
+{% block content %}
+    <main>
+
+        <div class="container inner__header">
+            <div class="row">
+                <div class="col">
+                    <div>
+                        <ul>
+                            <li><a href="{{ url_for('get_profile') }}">Главная</a></li>
+                            <li>»</li>
+                            <li>Редактирование профиля</li>
+                        </ul>
+                        <h1>Редактирование профиля</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container inner__content__block">
+            <form method="post" class="needs-validation" enctype="multipart/form-data" novalidate>
+                <input type="hidden" value="{{ csrf_token }}" name="csrf_token">
+                <div class="row justify-content-center">
+                    <div class="col-lg-3">
+                        <div class="profile__photo">
+
+                            <div class="input-group flex-column uploadImageBlock">
+
+                                <div class="ratio ratio-1x1 mt-2 imagePreview">
+                                    <div>
+                                        <picture>
+                                            <img src="{% if user.biography.photo %}{{ url_for('uploads', path=user.biography.photo) }}{% else %}{{ url_for('static', path='img/ava.png') }}{% endif %}" alt="" class="rounded-2 previewImg">
+                                        </picture>
+                                    </div>
+                                </div>
+
+                                <label for="upload_photo" class="upload_photo_icon">
+                                    <svg width="16" height="18" viewBox="0 0 16 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M13.1754 1.62771V1.62771C11.7896 0.588344 9.82432 0.868808 8.78496 2.2536C8.78496 2.2536 3.61598 9.13939 1.82287 11.5285C0.0297567 13.9186 1.72594 16.88 1.72594 16.88C1.72594 16.88 5.07088 17.6492 6.83821 15.2931C8.60658 12.938 13.8003 6.0182 13.8003 6.0182C14.8397 4.63341 14.5602 2.66707 13.1754 1.62771Z" stroke="#0E0D11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M7.44922 4.05341L12.4646 7.81801" stroke-width="2" stroke="#0E0D11" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </label>
+
+                                <input type="file" id="upload_photo" class="form-control w-100 rounded-2 imageInput" name="photo">
+
+                                {% if user.biography.photo %}
+                                    <button type="submit" name="action" value="delete_photo" class="delete_button">
+                                        <svg width="16" height="19" viewBox="0 0 16 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M13.7205 6.9292C13.7205 13.8806 14.7211 17.0227 7.99106 17.0227C1.26019 17.0227 2.28142 13.8806 2.28142 6.9292" stroke="#0E0D11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M15 4.26435H1" stroke="#0E0D11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M10.969 4.26434C10.969 4.26434 11.4272 1 7.9994 1C4.57246 1 5.03065 4.26434 5.03065 4.26434" stroke="#0E0D11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </button>
+                                {% endif %}
+
+                                <div class="uploadImageValidationError"></div>
+
+                            </div>
+
+                            <p class="photo__size__text">Вес файла не более 3 МВ</p>
+
+                        </div>
+                    </div>
+                    <div class="col-lg-5 offset-lg-1 mt-5 mt-lg-0 fields__profile__edit">
+                        <div>
+                            <label for="name">Имя</label>
+                            <input
+                                    type="text"
+                                    value="{{ user.biography.name or '' }}"
+                                    name="name"
+                                    id="name"
+                                    class="form-control"
+                            >
+                        </div>
+                        <div>
+                            <label for="surname">Фамилия</label>
+                            <input
+                                    type="text"
+                                    value="{{ user.biography.surname or '' }}"
+                                    name="surname"
+                                    id="surname"
+                                    class="form-control"
+                            >
+                        </div>
+                        <div>
+                            <label for="patronymic">Отчество</label>
+                            <input
+                                    type="text"
+                                    value="{{ user.biography.patronymic or '' }}"
+                                    name="patronymic"
+                                    id="patronymic"
+                                    class="form-control"
+                            >
+                        </div>
+                        <div>
+                            <label for="female">Выберите пол</label>
+                            <select name="female" id="female" aria-label="Выберите пол">
+                                <option disabled selected>Выберите пол</option>
+                                <option value="Мужской" {% if user.biography.female == 'Мужской' %}selected{% endif %}>Мужской</option>
+                                <option value="Женский" {% if user.biography.female == 'Женский' %}selected{% endif %}>Женский</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="date_of_birth">Дата рождения</label>
+                            <input
+                                    type="date"
+                                    value="{{ user.biography.date_of_birth or '' }}"
+                                    name="date_of_birth"
+                                    id="date_of_birth"
+                                    class="form-control date__field"
+                            >
+                        </div>
+                        <div id="confirm">
+                            <label for="email">E-mail</label>
+                            <input
+                                    type="email"
+                                    value="{{ user.email }}"
+                                    id="email"
+                                    name="email"
+                                    class="form-control"
+                                    {% if user.is_verified %}
+                                        readonly
+                                    {% endif %}
+                            >
+                            {% if not user.is_verified %}
+                                <p class="mb-0">После подтверждения почтового ящика, сменить его возможно будет только по запросу в техническую поддержку</p>
+                                <button class="button__red__stroke" type="submit" name="action" value="verify_email">
+                                    <picture>
+                                        <img src="{{ url_for('static', path='img/warning.svg') }}" alt="">
+                                    </picture>
+                                    Подтвердить почтовый адрес
+                                </button>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label for="phone">Телефон</label>
+                            <input
+                                    type="text"
+                                    value="{{ user.biography.phone or '' }}"
+                                    name="phone"
+                                    id="phone"
+                                    class="form-control phone__mask"
+                            >
+                        </div>
+                        <div>
+                            <label for="country">Страна</label>
+                            <input
+                                    type="text"
+                                    value="{{ user.biography.country or '' }}"
+                                    name="country"
+                                    id="country"
+                                    class="form-control"
+                            >
+                        </div>
+                        <div>
+                            <label for="city">Город</label>
+                            <input
+                                    type="text"
+                                    value="{{ user.biography.city or '' }}"
+                                    name="city"
+                                    id="city"
+                                    class="form-control"
+                            >
+                        </div>
+                        <div>
+                            <label for="district">Улица</label>
+                            <input
+                                    type="text"
+                                    value="{{ user.biography.district or '' }}"
+                                    name="district"
+                                    id="district"
+                                    class="form-control"
+                            >
+                        </div>
+                        <div>
+                            <label for="house">Дом</label>
+                            <input
+                                    type="text"
+                                    value="{{ user.biography.house or '' }}"
+                                    name="house"
+                                    id="house"
+                                    class="form-control"
+                            >
+                        </div>
+                        <div>
+                            <label for="apartment">Квартира</label>
+                            <input
+                                    type="text"
+                                    value="{{ user.biography.apartment or '' }}"
+                                    name="apartment"
+                                    id="apartment"
+                                    class="form-control"
+                            >
+                        </div>
+                        <div class="password__fields__edit notifications_to_email">
+                            <div>Получать уведомления на почту?</div>
+                            <input
+                                    type="checkbox"
+                                    id="notifications_to_email"
+                                    name="notifications_to_email"
+                                    {% if user.notifications_to_email %}
+                                        checked
+                                    {% endif %}
+                            >
+                            <label for="notifications_to_email"></label>
+                        </div>
+                        <div class="password__fields__edit">
+                            <div>
+                                <label for="current_password">Текущий пароль</label>
+                                <input type="password" name="current_password" id="current_password" class="form-control">
+                                <button class="button__stroke" type="submit" name="action" value="reset_password">
+                                    Не помню свой текущий пароль
+                                </button>
+                            </div>
+                            <div>
+                                <label for="new_password">Новый пароль</label>
+                                <input type="password" name="new_password" id="new_password" class="form-control">
+                            </div>
+                            <div>
+                                <label for="new_password_2">Повторите новый пароль</label>
+                                <input type="password" name="new_password_2" id="new_password_2" class="form-control">
+                            </div>
+                            <p>Чтобы сохранить предыдущий пароль, оставьте поля пустыми</p>
+                        </div>
+                        <div>
+                            <button
+                                    type="submit"
+                                    class="button__fill"
+                                    name="action"
+                                    value="save"
+                            >
+                                Сохранить изменения
+                            </button>
+                        </div>
+                        <div class="d-flex flex-lg-row">
+                            <a href="{{ url_for('logout') }}" class="button__stroke">
+                                Выйти из аккаунта
+                            </a>
+                            {% if user.role.name != 'admin' %}
+                                <a href="{{ url_for('get_page', slug='udalenie-akkaunta') }}" class="button__red__stroke">
+                                    Удалить аккаунт
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+    </main>
+
+    <script src="{{ url_for('static', path='js/upload_image.js') }}"></script>
+
+{% endblock %}

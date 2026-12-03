@@ -1,0 +1,87 @@
+<div class="modal fade" id="add_category">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Новая категория</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <form novalidate id="add_category_form">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div class="modal-body uploadImageBlock">
+                    <div class="form-floating mb-3">
+                        <input type="text" name="title" class="form-control" id="title" placeholder="Заголовок">
+                        <label for="title">Заголовок</label>
+                        <div class="text-danger small mt-1 ms-2" id="error_title"></div>
+                    </div>
+
+                    <div class="w-100 d-flex flex-column p-3 mb-3 text-bg-light rounded-2 border">
+                        <div class="row align-items-center uploadImageBlock">
+                            <div class="col-12 mb-2">
+                                <h6>Обложка категории</h6>
+                            </div>
+                            <div class="col-lg-5 mb-3 mb-lg-0">
+                                <div class="ratio ratio-16x9 w-100 edit__cover__image imagePreview">
+                                    <div>
+                                        <picture>
+                                            <img src="{{ url_for('static', path='img/auth__bg.png') }}" alt="" class="rounded-2 previewImg">
+                                        </picture>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-7">
+                                <input type="file" class="form-control w-100 mb-2 rounded-2 imageInput {{ form_data.get('errors', {}).get('cover', {}).get('error', '') }}" name="cover">
+                                <ul class="requirements_list">
+                                    <li>Вес файла не более 3МВ</li>
+                                    <li>Форматы: PNG / JPG / JPEG / WebP</li>
+                                </ul>
+                                <div class="text-danger small uploadImageValidationError" id="error_cover">
+                                    {{ form_data.get('errors', {}).get('cover', {}).get('message', '') }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <textarea name="description" class="form-control" id="description" placeholder="Описание" style="height: 150px;"></textarea>
+                        <label for="description">Описание</label>
+                        <div class="text-danger small mt-1 ms-2" id="error_description"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-between gap-4 align-items-center">
+                        <div class="form-check form-switch w-50 mb-3">
+                            <input class="form-check-input" type="checkbox" role="switch" name="is_active" id="is_active" checked>
+                            <label class="form-check-label" for="is_active">
+                                Активная?
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="number" name="order" class="form-control" id="order" placeholder="Порядковый номер" value="0">
+                        <label for="order">Порядковый номер</label>
+                        <div class="text-danger small mt-1 ms-2" id="error_order"></div>
+                    </div>
+                    <div id="errors__global" class="text-danger small mb-2"></div>
+
+                     <div class="form-check form-switch w-50 mb-3 mt-4">
+                        <input class="form-check-input" type="checkbox" role="switch" name="to_notify" id="to_notify">
+                        <label class="form-check-label" for="to_notify">
+                            Уведомить о создании всех пользователей?
+                        </label>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" onclick="addNewCategory()">Создать категорию</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', path='js/categories/create.js') }}"></script>

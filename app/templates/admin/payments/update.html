@@ -1,0 +1,164 @@
+{% extends 'admin/includes/base.html' %}
+
+{% block title %}
+    Платеж №{{ payment.id }} — Панель администратора
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-12 mb-4 mb-md-5 mt-3">
+                <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='%236c757d'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_admin') }}">Главная</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_payments') }}">Платежи</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Платеж №{{ payment.id }}</li>
+                    </ol>
+                </nav>
+                <h1>Платеж №{{ payment.id }}</h1>
+                {% if payment.method == "online" %}
+                    <span class="badge rounded-pill bg-primary">Код платежа: {{ payment.external_id }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <form method="post" enctype="multipart/form-data">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="payment_id" value="{{ payment.id }}">
+
+                <div class="col-lg-7">
+                    <div class="table-responsive">
+                        <table class="table" style="min-width: 576px;">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Тип</th>
+                                    <th scope="col">Дата</th>
+                                    <th scope="col">Сумма</th>
+                                    <th scope="col">Продукт</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        {% if payment.method == "manual" %}
+                                            Ручной
+                                        {% else %}
+                                            Онлайн
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ payment.created_at_msk }}</td>
+                                    <td>{{ payment.price | price__mask }} {{ currency }}</td>
+                                    <td>{{ payment.product }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mb-4 form-floating">
+                        <input type="text" id="email_user" class="form-control" placeholder="E-mail" value="{{ payment.email }}" readonly>
+                        <label for="email_user">E-mail</label>
+                    </div>
+
+                    <div class="mb-4 mt-4 form-floating">
+                        <select class="form-select" id="status" name="status" {% if payment.method != 'manual' %} disabled {% endif %}>
+                            <option value="succeeded" {% if payment.status == 'succeeded' %} selected {% endif %}>
+                                Оплачен
+                            </option>
+                            <option value="pending" {% if payment.status == 'pending' %} selected {% endif %}>
+                                Создан
+                            </option>
+                            <option value="waiting_for_capture" {% if payment.status == 'waiting_for_capture' %} selected {% endif %}>
+                                Ожидает оплаты
+                            </option>
+                            <option value="canceled" {% if payment.status == 'canceled' %} selected {% endif %}>
+                                Отменен
+                            </option>
+                            <option value="refunded" {% if payment.status == 'refunded' %} selected {% endif %}>
+                                Возврат
+                            </option>
+                        </select>
+                        <label for="status">Статус</label>
+                        <div class="text-danger small mt-1 ms-2">
+                            {{ form_data.get('errors', {}).get('status', {}).get('message', '') }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4 form-floating">
+                        <input type="text" name="receipt_url" id="receipt_url" class="form-control" placeholder="Ссылка на чек" value="{{ payment.receipt_url or '' }}">
+                        <label for="receipt_url">Ссылка на чек</label>
+                    </div>
+
+                    <div class="w-100 d-flex flex-column p-3 mb-3 text-bg-light rounded-2 border">
+                        <div class="row align-items-center">
+                            <div class="col-12 mb-2">
+                                <h6>Чек</h6>
+                            </div>
+
+                            {% if payment.receipt_file %}
+                                <div class="col-lg-5 mb-3 mb-lg-0">
+                                    <div class="ratio ratio-16x9 file__preview">
+                                        <div>
+                                            <button type="button" onclick="deleteReceiptFile(this)" class="btn btn-danger">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                            <a href="{{ url_for('get_check_to_email', filename=payment.receipt_filename) }}" target="_blank" class="border rounded-2">
+                                                <div>
+                                                    <span class="badge text-bg-primary">{{ payment.receipt_file_ext }}</span>
+                                                    <span class="badge text-bg-primary">{{ payment.receipt_file_size | filesizeformat }}</span>
+                                                </div>
+                                                <p class="m-0 fs-6">Смотреть чек &#8599;</p>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <div class="{% if payment.receipt_file %} col-lg-7 {% else %} col-12 {% endif %}">
+                                {% if payment.receipt_file %}
+                                    <p>Загрузить другой чек</p>
+                                {% endif %}
+                                <input type="file" class="form-control w-100 mb-2 rounded-2 imageInput {{ form_data.get('errors', {}).get('receipt_file', {}).get('error', '') }}" name="receipt_file" id="myFile">
+                                <ul class="requirements_list">
+                                    <li>Вес файла не более 5МВ</li>
+                                </ul>
+                                <div class="text-danger small">
+                                    {{ form_data.get('errors', {}).get('receipt_file', {}).get('message', '') }}
+                                </div>
+                                <div class="text-danger small" id="deleteFileErrorBlock"></div>
+
+                                <script>
+                                    document.getElementById('myFile').addEventListener('change', function() {
+                                        const maxSize = 5 * 1024 * 1024; // 5 MB
+                                        const file = this.files[0];
+                                        const errorBlock = document.getElementById('deleteFileErrorBlock');
+
+                                        if (file && file.size > maxSize) {
+                                            errorBlock.textContent = `Файл слишком большой! Максимум 5MB`;
+                                            this.value = ''; // очищаем поле
+                                        } else {
+                                            errorBlock.textContent = ''; // очищаем сообщение об ошибке
+                                        }
+                                    });
+                                </script>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-4">
+                        <button type="submit" class="btn btn-primary fs-5 w-50">Обновить платеж</button>
+                        <a href="{{ url_for('get_payments') }}" class="btn btn-outline-secondary fs-5 w-50">Отмена</a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', path='js/payments/delete-receipt-file.js') }}"></script>
+    <script src="{{ url_for('static', path='js/upload_image.js') }}"></script>
+
+{% endblock %}

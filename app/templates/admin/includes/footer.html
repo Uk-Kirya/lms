@@ -1,0 +1,44 @@
+<footer class="mt-auto">
+    <div class="container">
+        <div class="row">
+            <div class="col m-3 text-center">
+                © {{ year }} {% if name_platform %}{{ name_platform }}{% else %}LosPlatform{% endif %}<br>
+                <sup style="color:#999;">(Сделано <a href="#" target="_blank">Кириллом</a> с любовью ❤)</sup>
+            </div>
+        </div>
+    </div>
+</footer>
+
+{% if flash %}
+    <div class="mt-3 alert alert-{{ flash.category }} text-start flash__alert">
+        <ul>
+            {% for message in flash.messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Ищем контейнер flash-сообщений
+        const flashContainers = document.querySelectorAll('.alert');
+
+        flashContainers.forEach(function(container) {
+            setTimeout(function() {
+                // Плавное исчезновение
+                container.style.transition = 'opacity 0.5s ease';
+                container.style.opacity = '0';
+
+                // Удаление после анимации
+                setTimeout(function() {
+                    const parentCol = container.closest('.col-12');
+                    if (parentCol && parentCol.parentElement) {
+                        parentCol.remove();
+                    }
+                }, 500);
+
+            }, 3000);
+        });
+    });
+</script>

@@ -1,0 +1,44 @@
+<header class="fixed-top border-bottom shadow text-bg-primary p-md-3 p-0 pt-3 pb-3">
+    <div class="container-fluid">
+        <div class="container ps-0 pe-0 ps-lg-3 pe-lg-3">
+            <div class="row">
+                <div class="col">
+                    <div>
+                        <a href="{{ url_for('get_admin') }}">
+                            {% if logotype or name_platform %}
+                                {% if logotype %}
+                                    <picture class="logotype__header">
+                                        <img src="{{ url_for('uploads', path=logotype) }}" alt="">
+                                    </picture>
+                                {% else %}
+                                    <h5 class="name__platform">{{ name_platform }}</h5>
+                                {% endif %}
+                            {% else %}
+                                <img src="{{ url_for('static', path='img/logo.svg') }}" alt="" width="40">
+                            {% endif %}
+                        </a>
+                        <div>
+                            <i class="bi bi-list d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#menu"></i>
+                            <a href="{{ url_for('get_admin') }}">
+                                <i class="bi bi-grid-1x2-fill"></i>
+                                Главная
+                            </a>
+                            <a href="{{ url_for('get_admin_profile') }}">
+                                <i class="bi bi-person-fill"></i>
+                                Профиль
+                            </a>
+                            <a href="{{ url_for('get_profile') }}" target="_blank">
+                                <i class="bi bi-laptop-fill"></i>
+                                Платформа &#8599;
+                            </a>
+                            <a href="{{ url_for('logout') }}">
+                                <i class="bi bi-door-closed-fill"></i>
+                                Выход
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>

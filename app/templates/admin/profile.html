@@ -1,0 +1,263 @@
+{% extends 'admin/includes/base.html' %}
+
+{% block title %}
+    Мой профиль — Панель администратора
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-12 mb-4 mb-lg-5 mt-3">
+                <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='%236c757d'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_admin') }}">Главная</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Мой профиль</li>
+                    </ol>
+                </nav>
+                <h1>Мой профиль</h1>
+            </div>
+            <div class="col-lg-6 uploadImageBlock">
+                <form method="post" enctype="multipart/form-data">
+                    <div class="admin__photo__edit">
+                        <div class="d-flex gap-4 align-items-center w-100">
+                            <div class="ratio ratio-1x1" id="imagePreview">
+                                <div>
+                                    <picture>
+                                        <img id="previewImg" src="{% if user.biography.photo %}{{ url_for('uploads', path=user.biography.photo) }}{% else %}{{ url_for('static', path='img/ava.png') }}{% endif %}" alt="">
+                                    </picture>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-column gap-2 align-items-start">
+
+                                {% if user.biography.photo %}
+                                    <h6>Загрузить другое фото</h6>
+                                {% else %}
+                                    <h6>Загрузить фото</h6>
+                                {% endif %}
+
+                                <input type="file" class="form-control w-100 rounded-2" name="photo" id="imageInput">
+
+                                <ul class="requirements_list">
+                                    <li>Вес файла не более 3МВ</li>
+                                    <li>Форматы: PNG / JPG / JPEG / WebP</li>
+                                </ul>
+
+                                {% if user.biography.photo %}
+                                    <label class="d-inline-flex align-items-center gap-1">
+                                        <input type="checkbox" name="delete_photo">
+                                        удалить фотографию при сохранении
+                                    </label>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" value="{{ csrf_token }}" name="csrf_token">
+                    <div class="form-floating mb-3">
+                        <input
+                                type="text"
+                                name="name"
+                                class="form-control"
+                                id="name"
+                                placeholder="Имя"
+                                value="{{ user.biography.name or '' }}"
+                        >
+                        <label for="name">Имя</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input
+                                type="text"
+                                name="surname"
+                                class="form-control"
+                                id="surname"
+                                placeholder="Фамилия"
+                                value="{{ user.biography.surname or '' }}"
+                        >
+                        <label for="surname">Фамилия</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input
+                                type="text"
+                                name="patronymic"
+                                class="form-control"
+                                id="patronymic"
+                                placeholder="Отчество"
+                                value="{{ user.biography.patronymic or '' }}"
+                        >
+                        <label for="patronymic">Отчество</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <select class="form-select" name="female" id="female" aria-label="Выберите пол">
+                            <option disabled selected>Выберите пол</option>
+                            <option value="Мужской" {% if user.biography.female == 'Мужской' %}selected{% endif %}>Мужской</option>
+                            <option value="Женский" {% if user.biography.female == 'Женский' %}selected{% endif %}>Женский</option>
+                        </select>
+                        <label for="female">Выберите пол</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input
+                                type="date"
+                                name="date_of_birth"
+                                class="form-control"
+                                id="date_of_birth"
+                                placeholder="Дата рождения"
+                                value="{{ user.biography.date_of_birth or '' }}"
+                        >
+                        <label for="date_of_birth">Дата рождения</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input
+                                type="text"
+                                name="phone"
+                                class="form-control phone__mask"
+                                id="phone"
+                                placeholder="Телефон"
+                                value="{{ user.biography.phone or '' }}"
+                        >
+                        <label for="phone">Телефон</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input
+                                type="text"
+                                name="email"
+                                class="form-control"
+                                id="email"
+                                placeholder="Ваш E-mail"
+                                value="{{ user.email | default('') }}"
+                        >
+                        <label for="email">Ваш E-mail</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input
+                                type="text"
+                                name="country"
+                                class="form-control"
+                                id="country"
+                                placeholder="Страна"
+                                value="{{ user.biography.country or '' }}"
+                        >
+                        <label for="country">Страна</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input
+                                type="text"
+                                name="city"
+                                class="form-control"
+                                id="city"
+                                placeholder="Город"
+                                value="{{ user.biography.city or '' }}"
+                        >
+                        <label for="city">Город</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input
+                                type="text"
+                                name="district"
+                                class="form-control"
+                                id="district"
+                                placeholder="Улица"
+                                value="{{ user.biography.district or '' }}"
+                        >
+                        <label for="district">Улица</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input
+                                type="text"
+                                name="house"
+                                class="form-control"
+                                id="house"
+                                placeholder="Дом"
+                                value="{{ user.biography.house or '' }}"
+                        >
+                        <label for="house">Дом</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input
+                                type="text"
+                                name="apartment"
+                                class="form-control"
+                                id="apartment"
+                                placeholder="Квартира"
+                                value="{{ user.biography.apartment or '' }}"
+                        >
+                        <label for="apartment">Квартира</label>
+                    </div>
+                    <div class="p-3 pe-2 text-bg-light rounded-2 border mb-3 d-flex justify-content-between align-items-center">
+                        Получать уведомления на почту?
+                        <div class="form-check form-switch">
+                            <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    role="switch"
+                                    name="notifications_to_email"
+                                    {% if user.notifications_to_email %}
+                                        checked
+                                    {% endif %}
+                            >
+                        </div>
+                    </div>
+                    <div class="p-3 text-bg-light rounded-2 border">
+                        <div class="form-floating mb-2">
+                            <input
+                                    type="password"
+                                    name="current_password"
+                                    class="form-control"
+                                    id="current_password"
+                                    placeholder="Новый пароль"
+                            >
+                            <label for="current_password">Текущий пароль</label>
+                        </div>
+                        <button class="btn btn-outline-secondary" type="submit" name="action" value="reset_password">
+                            Не помню свой текущий пароль
+                        </button>
+                        <div class="form-floating mb-3 mt-4">
+                            <input
+                                    type="password"
+                                    name="password"
+                                    class="form-control"
+                                    id="password"
+                                    placeholder="Новый пароль"
+                            >
+                            <label for="password">Новый пароль</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input
+                                    type="password"
+                                    name="password_confirm"
+                                    class="form-control"
+                                    id="password_confirm"
+                                    placeholder="Повторите пароль"
+                            >
+                            <label for="password_confirm">Повторите пароль</label>
+                        </div>
+                        <p class="m-0 color-light text-secondary" style="font-size: .75rem;">Чтобы сохранить предыдущий пароль, оставьте поля пустыми</p>
+                    </div>
+                    <button class="btn fs-5 p-3 btn-primary mt-3 w-100" type="submit" name="action" value="save">Сохранить изменения</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const input = document.getElementById('imageInput');
+        const preview = document.getElementById('imagePreview');
+        const img = document.getElementById('previewImg');
+
+        input.addEventListener('change', function() {
+            const file = this.files[0];
+
+            if (file) {
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    img.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+
+                reader.readAsDataURL(file);
+            } else {
+                preview.style.display = 'none';
+            }
+        });
+    </script>
+
+{% endblock %}

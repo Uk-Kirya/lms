@@ -1,0 +1,94 @@
+{% extends 'profile/includes/base.html' %}
+
+{% block title %}
+    Уведомления
+{% endblock %}
+
+{% block content %}
+    <main>
+
+        <div class="container inner__header">
+            <div class="row">
+                <div class="col">
+                    <div>
+                        <ul>
+                            <li><a href="{{ url_for('get_profile') }}">Главная</a></li>
+                            <li>»</li>
+                            <li>Уведомления</li>
+                        </ul>
+                        <h1>Уведомления</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                <div class="col">
+                    {% if notifications %}
+
+                        <form method="post" class="read__all__button">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <input type="hidden" name="action" value="read__all">
+                            <button>Отметить все как прочитанное</button>
+                        </form>
+
+                        <div class="page__content notifications_list">
+                            {% for notification in notifications %}
+                                <div {% if not notification.is_read %} class="new__notification"{% endif %}>
+                                    <div>
+                                        <div>
+                                            {% if notification.type == 'message' %}
+                                                <picture>
+                                                    <img src="{{ url_for('static', path='img/message.svg') }}" alt="">
+                                                </picture>
+                                                Сообщение к уроку
+                                            {% else %}
+                                                <picture>
+                                                    <img src="{{ url_for('static', path='img/content.svg') }}" alt="">
+                                                </picture>
+                                                {{ notification.header }}
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            {{ notification.created_at | datetime }}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        {% if not notification.is_read %}
+                                            <span></span>
+                                        {% endif %}
+                                        {% if notification.type == 'material' %}
+                                            <p>{{ notification.title }}</p>
+                                            <form method="post">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                <input type="hidden" name="notification_id" value="{{ notification.id }}">
+                                                <input type="hidden" name="link" value="{{ notification.link }}">
+                                                <button>Просмотреть</button>
+                                            </form>
+                                        {% else %}
+                                            <p>{{ notification.title }}</p>
+                                            <form method="post">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                <input type="hidden" name="notification_id" value="{{ notification.id }}">
+                                                <input type="hidden" name="link" value="{{ notification.link }}">
+                                                <button>Прочитать</button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty__block">
+                            <picture>
+                                <img src="{{ url_for('static', path='img/empty_notifications.png') }}" alt="" width="150">
+                            </picture>
+                            <p>Уведомлений пока нет ...</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}

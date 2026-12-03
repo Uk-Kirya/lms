@@ -1,0 +1,60 @@
+{% extends 'admin/includes/base.html' %}
+
+{% block title %}
+    Сообщения от {{ user }} — Панель администратора
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-12 mb-4 mb-md-5 mt-3">
+                <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='%236c757d'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_admin') }}">Главная</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_messages') }}">Сообщения</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ user }}</li>
+                    </ol>
+                </nav>
+                <h1 class="messages__header"><em>Сообщения от:</em>{{ user }}</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            {% if videos %}
+                {% for video in videos %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card {% if video.has_new %} border-success {% endif %} h-100">
+                            <div class="card-header">
+                                {% if video.has_new %}
+                                    <span class="badge rounded-pill text-bg-success me-3">Новое сообщение</span>
+                                {% endif %}
+                                Сообщений всего: {{ video.messages|length }}
+                            </div>
+                            <div class="card-body d-flex flex-column gap-2 align-items-start">
+                                <span>Чат для видео:</span>
+                                <a href="{{ url_for('get_user_message', user=user.id, video=video.id) }}" style="color: #111;">
+                                    <h6 class="card-title mt-0 mb-2">{{ video }}</h6>
+                                </a>
+                                <a href="{{ url_for('get_user_message', user=user.id, video=video.id) }}" class="btn btn-primary mt-auto">
+                                    Читать сообщения
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12 mt-4">
+                    <div class="empty__block">
+                        <picture>
+                            <img src="{{ url_for('static', path='img/empty.svg') }}" alt="">
+                        </picture>
+                        <p>Сообщений нет ...</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+{% endblock %}

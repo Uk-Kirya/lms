@@ -1,0 +1,92 @@
+{% extends 'admin/includes/base.html' %}
+
+{% block title %}
+    {{ option.title }} — Панель администратора
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-12 mb-4 mb-md-5 mt-3">
+                <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='%236c757d'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_admin') }}">Главная</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('get_options') }}">Общие настройки</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ option.title }}</li>
+                    </ol>
+                </nav>
+                <h1>{{ option.title }}</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <form method="post" enctype="multipart/form-data">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="option_id" value="{{ option.id }}">
+
+                <div class="col-lg-7">
+                    {% if not option.variable == 'logotype' %}
+                        <div class="form-floating mb-3">
+                            {% if option.variable == 'name_platform' %}
+                                <input type="text" name="text" class="form-control" id="floatingText" placeholder="Текст" value="{{ option.text or '' }}">
+                                <label for="floatingText">Текст</label>
+                            {% else %}
+                                <input type="number" name="text" class="form-control" id="floatingText" placeholder="Цена ({{ currency }})" value="{{ option.text or '' }}">
+                                <label for="floatingText">Цена ({{ currency }})</label>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                    {% if option.variable == 'logotype' %}
+                        <div class="w-100 d-flex flex-column p-3 mb-3 text-bg-light rounded-2 border">
+                            <div class="row align-items-center uploadImageBlock">
+                                <div class="col-12 mb-2">
+                                    <h6>Картинка</h6>
+                                </div>
+                                <div class="col-lg-5 mb-3 mb-lg-0">
+                                    <div class="ratio ratio-16x9 w-100 edit__cover__image imagePreview">
+                                        <div>
+                                            {% if option.image %}
+                                                <button type="button" onclick="deleteImageOption(this)" class="btn btn-danger">
+                                                    <i class="bi bi-trash3"></i>
+                                                </button>
+                                            {% endif %}
+                                            <picture>
+                                                <img src="{% if option.image %}{{ url_for('uploads', path=option.image) }}{% else %}{{ url_for('static', path='img/auth__bg.png') }}{% endif %}" alt="" class="rounded-2 previewImg">
+                                            </picture>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-7">
+                                    {% if option.image %}
+                                        <p>Загрузить другую картинку</p>
+                                    {% endif %}
+
+                                    <input type="file" class="form-control w-100 mb-2 rounded-2 imageInput {{ form_data.get('errors', {}).get('image', {}).get('error', '') }}" name="image">
+                                    <ul class="requirements_list">
+                                        <li>Вес файла не более 3МВ</li>
+                                        <li>SVG / PNG / JPG / JPEG / WebP</li>
+                                    </ul>
+                                    <div class="text-danger small">
+                                        {{ form_data.get('errors', {}).get('image', {}).get('message', '') }}
+                                    </div>
+                                    <div class="text-danger small mb-1 ms-2 uploadImageValidationError" id="deleteCoverErrorBlock"></div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                    <div class="d-flex gap-4">
+                        <button type="submit" class="btn btn-primary fs-5 w-50">Обновить</button>
+                        <a href="{{ url_for('get_options') }}" class="btn btn-outline-secondary fs-5 w-50">Отмена</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', path='js/upload_image.js') }}"></script>
+    <script src="{{ url_for('static', path='js/options/delete-image.js') }}"></script>
+
+{% endblock %}
